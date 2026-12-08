@@ -1,4 +1,4 @@
-servicio,salida,capacidad,demanda,demanda_ic95,suben,suben_ic95,exceso,exceso_ic95,ventana_min,ventana_min_ic95,demanda_max,pct_replicas_sobre_capacidad,ocupacion_pct
+servicio,salida,capacidad,demanda,demanda_ic95,suben,suben_ic95,exceso,exceso_ic95,ventana_min,ventana_min_ic95,demanda_max,porc_replicas_sobre_capacidad,ocupacion_porc
 Nos,17:03,1024,71.4667,3.069,71.4667,3.069,0.0,0.0,2.0,0.0,86,0.0,6.9792
 Nos,17:09,1024,139.5667,4.4553,139.5667,4.4553,0.0,0.0,2.0,0.0,169,0.0,13.6296
 Nos,17:15,1024,143.7,5.7967,143.7,5.7967,0.0,0.0,2.0,0.0,180,0.0,14.0332

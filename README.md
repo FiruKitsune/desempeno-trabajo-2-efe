@@ -2,7 +2,7 @@
 
 Trabajo 2 de **INFB8091 Desempeño de Sistemas** (UTEM). Simulación de eventos discretos con
 [CIW 3.2.7](https://github.com/CiwPython/Ciw) de la punta tarde de un día hábil en Estación Alameda: boletería,
-torniquetes y andenes de los servicios **Tren Nos** y **Alameda–Rancagua**, con pruebas de carga, cinco mejoras,
+torniquetes y andenes de los servicios **Tren Nos** y **Alameda–Rancagua**, con pruebas de carga, siete escenarios de mejora,
 comparación con fórmulas de colas y evaluación económica.
 
 ---
@@ -37,7 +37,7 @@ python src/ejecutar_todo.py     # regenera TODOS los CSV y gráficos de resultad
 `ejecutar_todo.py` corre en orden: validación M/M/3 → calibración → caso base → comparación con fórmulas →
 escenarios → pruebas de carga → economía → gráficos. Las semillas son fijas (réplica *r* usa semilla *r* + 1 y
 cada tren tiene su propia semilla), así que **dos corridas dan exactamente los mismos números**. Al final escribe
-`resultados/ejecucion.txt` con versiones y tiempos. En un equipo de 12 núcleos tarda **≈ 6 min** (ver
+`resultados/ejecucion.txt` con versiones y tiempos. En un equipo de 12 núcleos tarda **≈ 9 min** (ver
 `ejecucion.txt`); las réplicas corren en paralelo (`SIM_PROCESOS=1` fuerza una sola).
 
 Cada paso también se puede correr suelto, por ejemplo `python src/caso_base.py` o `python src/graficos.py`.
@@ -59,8 +59,8 @@ trabajo-2-efe/
 │   ├── calibrar.py                calibración de la fracción f que pasa por boletería
 │   ├── caso_base.py               30 réplicas de la situación actual
 │   ├── comparacion_formulas.py    boletería: M/M/2 y M/G/2 vs simulación
-│   ├── escenarios.py              Base y E1–E5, demanda ×1,0 y ×1,2 (30 réplicas)
-│   ├── pruebas_carga.py           demanda ×0,8–×2,0 (10 réplicas por punto), límites de saturación
+│   ├── escenarios.py              Base y E1–E6b, demanda ×1,0 y ×1,2 (30 réplicas)
+│   ├── pruebas_carga.py           demanda ×0,5–×2,0 (10 réplicas por punto), límites de saturación
 │   ├── economia.py                ingresos, costos, margen, costo de espera, sensibilidad
 │   ├── graficos.py                figuras PNG con colores UTEM
 │   └── ejecutar_todo.py           comando único de reproducción
@@ -216,7 +216,8 @@ respecto de la demanda** (efecto transitorio), algo que ninguna fórmula estacio
 
 ### 7.3 Pruebas de carga y límite máximo
 
-Demanda ×0,8 a ×2,0 (paso 0,1), 10 réplicas por punto, sobre λ de Rancagua y del Nos a la vez.
+Demanda ×0,5 a ×2,0 (paso 0,1), 10 réplicas por punto, sobre λ de Rancagua y del Nos a la vez. La grilla
+partió en ×0,8 y se extendió hacia abajo porque el tren a Rancagua ya fallaba en ese punto.
 
 **Criterio de saturación** (`src/pruebas_carga.py`):
 
@@ -232,6 +233,9 @@ El **límite** es el mayor multiplicador de la grilla en que el componente no fa
 
 | m | Wq bol. | ρ peak bol. | ρ peak torn. R | ρ peak torn. N | % abajo R | % abajo N | pax tren 19:40 |
 |---|---|---|---|---|---|---|---|
+| 0,5 | 0,3 | 0,53 | 0,08 | 0,18 | **0,0** | 0 | 601 |
+| 0,6 | 0,6 | 0,68 | 0,09 | 0,21 | **0,3** | 0 | 715 |
+| 0,7 | 1,1 | 0,78 | 0,11 | 0,24 | 4,0 | 0 | 842 |
 | 0,8 | 2,2 | 0,89 | 0,12 | 0,28 | 9,0 | 0 | 956 |
 | 1,0 | 6,4 | 0,99 | 0,15 | 0,35 | 21,6 | 0 | 1.191 |
 | 1,1 | **13,2** | 1,00 | 0,16 | 0,39 | 29,5 | 0 | 1.314 |
@@ -243,18 +247,34 @@ El **límite** es el mayor multiplicador de la grilla en que el componente no fa
 
 | Escenario | Boletería R | Torniquetes R | Trenes Rancagua | Torniquetes N | Trenes Nos |
 |---|---|---|---|---|---|
-| Base | 1,0 | > 2,0 | **< 0,8** ← primero | > 2,0 | > 2,0 |
-| E1 | > 2,0 | > 2,0 | **< 0,8** ← primero | > 2,0 | > 2,0 |
-| E2 | > 2,0 | > 2,0 | **< 0,8** ← primero | > 2,0 | > 2,0 |
+| Base | 1,0 | > 2,0 | **0,6** ← primero | > 2,0 | > 2,0 |
+| E1 | > 2,0 | > 2,0 | **0,6** ← primero | > 2,0 | > 2,0 |
+| E2 | > 2,0 | > 2,0 | **0,6** ← primero | > 2,0 | > 2,0 |
 | E3 | **1,0** ← empate | > 2,0 | **1,0** ← empate | > 2,0 | > 2,0 |
 | E4 | > 2,0 | > 2,0 | **1,1** ← primero | > 2,0 | > 2,0 |
 | E5 | > 2,0 | > 2,0 | **1,0** ← primero | > 2,0 | > 2,0 |
+| E6a | > 2,0 | > 2,0 | **1,3** ← primero | > 2,0 | > 2,0 |
+| E6b | > 2,0 | > 2,0 | **1,3** ← primero | > 2,0 | > 2,0 |
 
 ![Límites por escenario](resultados/05_limites_escenarios.png)
 
-**Lo primero que falla es el tren a Rancagua, y ya está saturado hoy**: incluso con 20 % menos de demanda el 19:40
-deja gente abajo. La boletería llega a su límite justo en la demanda actual (×1,1 ya supera 10 min de espera). Los
-torniquetes de ambos servicios y los trenes Nos aguantan más del doble de la demanda.
+**Límite del itinerario a Rancagua** (`resultados/carga_limite_trenes.csv`). Se interpola el % que queda abajo
+entre el último punto de la grilla que cumple y el primero que falla para hallar dónde se cruza el 1 %. La demanda
+actual es λ = 25,0 pax/min en promedio (17:30–20:30) y 32,3 pax/min en la hora peak.
+
+| Escenario | Límite (× actual) | % de la demanda actual | λ media (pax/min) | λ peak (pax/min) | Cero pasajeros abajo hasta |
+|---|---|---|---|---|---|
+| Base (itinerario actual) | **0,62** | **62 %** | **15,5** | **20,0** | ×0,5 |
+| E3 (+ 19:20) | 1,09 | 109 % | 27,3 | 35,3 | ×0,9 |
+| E4 (E1 + E3) | 1,10 | 110 % | 27,5 | 35,5 | ×0,9 |
+| E6a (E4 + dobles) | 1,39 | 139 % | 34,8 | 45,0 | ×1,2 |
+| E6b (E4 + 3 salidas) | 1,38 | 138 % | 34,6 | 44,7 | ×1,2 |
+
+**Lo primero que falla es el tren a Rancagua, y ya está saturado hoy.** El itinerario actual deja de dejar pasajeros
+abajo recién con **15,5 pax/min de media (20,0 en el peak), el 62 % de la demanda actual**: con 38 % menos de
+pasajeros. La causa es el tren de 19:40, que con ×0,6 ya recibe 715 pasajeros para 717 lugares. La boletería llega a
+su límite justo en la demanda actual (×1,1 ya supera 10 min de espera). Los torniquetes de ambos servicios y los
+trenes Nos aguantan más del doble de la demanda.
 
 ### 7.4 Escenarios de mejora (30 réplicas cada uno)
 
@@ -265,43 +285,53 @@ torniquetes de ambos servicios y los trenes Nos aguantan más del doble de la de
 | E3 | **Salida extra a las 19:20** (tren simple de 717, viaje + regreso) |
 | E4 | E1 + E3 |
 | E5 | E2 + E3 |
+| E6a | E4 + **unidad doble** (2 × 717 = 1.434 pax, 12 puertas) en las salidas de **18:00, 19:20 y 20:15** |
+| E6b | E4 + **tres salidas simples adicionales**: **17:45, 19:10 y 20:00** |
+
+E6 responde a la pregunta *qué hace falta para que con demanda ×1,2 ningún tren quede sobre su capacidad*. Con E4 y
+×1,2 quedan sobre 717 las salidas de 18:00 (≈ 743), 19:20 (≈ 780) y 20:15 (≈ 852). Se probaron cinco variantes
+(`PLAN.md`, sección 7). Doblar solo 19:20 y 20:15 no alcanza, porque el 18:00 sigue sobre 717 en el 93 % de las
+réplicas. Las dos variantes de la tabla sí cumplen: con ×1,2, **ninguna de las 30 réplicas** tiene un tren sobre su
+capacidad (el más cargado, el 19:40, llega a 713 como máximo).
 
 ![Escenarios](resultados/07_escenarios.png)
 
 **Antes/después, demanda actual (×1,0):**
 
-| Indicador | Base | E1 | E2 | E3 | E4 | E5 |
-|---|---|---|---|---|---|---|
-| W boletería (min) | 9,0 | 2,0 | 2,2 | 9,2 | 2,0 | 2,1 |
-| Wq boletería (min) | 7,2 | **0,13** | 0,31 | 7,3 | **0,14** | 0,29 |
-| Lq boletería | 7,2 | 0,14 | 0,16 | 7,4 | 0,14 | 0,15 |
-| ρ peak boletería | 0,98 | 0,60 | 0,56 | 0,98 | 0,60 | 0,55 |
-| ρ peak torniquetes R | 0,15 | 0,15 | 0,16 | 0,15 | 0,15 | 0,16 |
-| Wq andén R (espera del tren) | 7,8 | 7,8 | 7,7 | 4,7 | 4,6 | 4,6 |
-| Tiempo total con recarga (min) | 30,6 | 22,8 | 22,7 | 21,0 | **13,3** | 13,6 |
-| Tiempo total Rancagua, media (min) | 21,0 | 20,7 | 20,3 | 12,0 | **11,6** | 11,6 |
-| Tiempo total Rancagua, p95 (min) | 47,6 | 46,7 | 46,0 | 28,2 | **27,5** | 27,6 |
-| Pasajeros que quedan abajo | 1.001 | 1.002 | 949 | 9 | **5** | 5 |
-| Tiempo total Nos (min) | 3,0 | 3,0 | 3,0 | 3,0 | 3,0 | 3,0 |
-| Límite de carga (primer componente) | < 0,8 | < 0,8 | < 0,8 | 1,0 | **1,1** | 1,0 |
+| Indicador | Base | E1 | E2 | E3 | E4 | E5 | E6a | E6b |
+|---|---|---|---|---|---|---|---|---|
+| W boletería (min) | 9,0 | 2,0 | 2,2 | 9,2 | 2,0 | 2,1 | 2,0 | 1,9 |
+| Wq boletería (min) | 7,2 | **0,13** | 0,31 | 7,3 | **0,14** | 0,29 | 0,14 | 0,13 |
+| Lq boletería | 7,2 | 0,14 | 0,16 | 7,4 | 0,14 | 0,15 | 0,14 | 0,13 |
+| ρ peak boletería | 0,98 | 0,60 | 0,56 | 0,98 | 0,60 | 0,55 | 0,60 | 0,59 |
+| ρ peak torniquetes R | 0,15 | 0,15 | 0,16 | 0,15 | 0,15 | 0,16 | 0,15 | 0,15 |
+| Wq andén R (espera del tren) | 7,8 | 7,8 | 7,7 | 4,7 | 4,6 | 4,6 | 4,4 | **2,0** |
+| Tiempo total con recarga (min) | 30,6 | 22,8 | 22,7 | 21,0 | 13,3 | 13,6 | 13,3 | **10,0** |
+| Tiempo total Rancagua, media (min) | 21,0 | 20,7 | 20,3 | 12,0 | 11,6 | 11,6 | 11,6 | **8,3** |
+| Tiempo total Rancagua, p95 (min) | 47,6 | 46,7 | 46,0 | 28,2 | 27,5 | 27,6 | 27,5 | **17,8** |
+| Pasajeros que quedan abajo | 1.001 | 1.002 | 949 | 9 | 5 | 5 | **0** | **0** |
+| Tiempo total Nos (min) | 3,0 | 3,0 | 3,0 | 3,0 | 3,0 | 3,0 | 3,0 | 3,0 |
+| Límite de carga (primer componente) | 0,6 | 0,6 | 0,6 | 1,0 | 1,1 | 1,0 | **1,3** | **1,3** |
 
 **Antes/después, demanda ×1,2:**
 
-| Indicador | Base | E1 | E2 | E3 | E4 | E5 |
-|---|---|---|---|---|---|---|
-| Wq boletería (min) | 18,7 | 0,20 | 0,58 | 18,6 | 0,20 | 0,59 |
-| Lq boletería | 20,3 | 0,25 | 0,37 | 20,2 | 0,25 | 0,37 |
-| ρ peak boletería | 1,00 | 0,71 | 0,70 | 1,00 | 0,71 | 0,70 |
-| Tiempo total con recarga (min) | 49,5 | 28,7 | 29,2 | 34,8 | **14,5** | 14,9 |
-| Tiempo total Rancagua, media (min) | 26,8 | 26,2 | 26,0 | 13,4 | 12,7 | 12,6 |
-| Tiempo total Rancagua, p95 (min) | 62,3 | 58,8 | 58,5 | 30,0 | 28,2 | 28,1 |
-| Pasajeros que quedan abajo | 1.879 | 1.891 | 1.886 | 247 | 270 | 259 |
+| Indicador | Base | E1 | E2 | E3 | E4 | E5 | E6a | E6b |
+|---|---|---|---|---|---|---|---|---|
+| Wq boletería (min) | 18,7 | 0,20 | 0,58 | 18,6 | 0,20 | 0,59 | 0,20 | 0,23 |
+| Lq boletería | 20,3 | 0,25 | 0,37 | 20,2 | 0,25 | 0,37 | 0,26 | 0,29 |
+| ρ peak boletería | 1,00 | 0,71 | 0,70 | 1,00 | 0,71 | 0,70 | 0,70 | 0,71 |
+| Tiempo total con recarga (min) | 49,5 | 28,7 | 29,2 | 34,8 | 14,5 | 14,9 | 13,4 | **10,3** |
+| Tiempo total Rancagua, media (min) | 26,8 | 26,2 | 26,0 | 13,4 | 12,7 | 12,6 | 11,6 | **8,3** |
+| Tiempo total Rancagua, p95 (min) | 62,3 | 58,8 | 58,5 | 30,0 | 28,2 | 28,1 | 27,6 | **17,8** |
+| Pasajeros que quedan abajo | 1.879 | 1.891 | 1.886 | 247 | 270 | 259 | **0** | **0** |
+| Trenes sobre capacidad | 3 | 3 | 3 | 3 | 3 | 3 | **0** | **0** |
 
 **Cuellos de botella nuevos:** con E3/E4/E5 y demanda ×1,2 el problema se traslada a otros trenes: el de **18:00**
-(≈ 742 para 717), el nuevo de **19:20** (≈ 775) y el de **20:15** (≈ 853, ≈ 136 abajo). Con E2 los torniquetes
-de Rancagua suben apenas (ρ peak 0,16 → 0,19 con ×1,2) por la validación bancaria más lenta: no es cuello de
-botella. Las mejoras de boletería (E1, E2) no cambian nada para quien no recarga: el 95 % de los pasajeros espera
-por el tren, no por la boletería.
+(≈ 742 para 717), el nuevo de **19:20** (≈ 775) y el de **20:15** (≈ 853, ≈ 136 abajo). E6a y E6b los resuelven; el
+siguiente punto débil pasa a ser el **19:40** (≈ 667 de media, máximo 713), que falla primero en ×1,3. Con E2 los
+torniquetes de Rancagua suben apenas (ρ peak 0,16 → 0,19 con ×1,2) por la validación bancaria más lenta: no es
+cuello de botella. Las mejoras de boletería (E1, E2) no cambian nada para quien no recarga: el 95 % de los
+pasajeros espera por el tren, no por la boletería.
 
 ### 7.5 Economía
 
@@ -317,36 +347,78 @@ Día hábil completo del servicio Rancagua (56 viajes de 82 km), millones de $ p
 | E3 | 66,15 | 46,51 | 19,64 | 29,7 % | 899 | 2,70 | 49,20 | −0,56 |
 | **E4** | 66,15 | 46,54 | 19,61 | 29,6 % | 874 | 2,62 | **49,16** | **−0,59** |
 | E5 | 66,15 | 46,69 | 19,45 | 29,4 % | 871 | 2,61 | 49,31 | −0,45 |
+| E6a | 66,15 | 50,08 | 16,06 | 24,3 % | 872 | 2,62 | 52,70 | +2,94 |
+| E6b | 66,15 | 50,97 | 15,18 | 22,9 % | 625 | 1,88 | 52,85 | +3,09 |
+
+Con demanda ×1,2 (ingresos $79,38 M/día):
+
+| Escenario | Operación | Margen | Margen % | Costo espera | **Costo total** | Δ costo total |
+|---|---|---|---|---|---|---|
+| Base | 45,05 | 34,33 | 43,2 % | 7,25 | 52,30 | — |
+| E3 | 46,53 | 32,85 | 41,4 % | 3,63 | 50,15 | −2,15 |
+| **E4** | 46,56 | 32,82 | 41,3 % | 3,43 | **49,99** | **−2,31** |
+| E5 | 46,74 | 32,63 | 41,1 % | 3,41 | 50,15 | −2,15 |
+| E6a | 50,10 | 29,27 | 36,9 % | 3,15 | 53,25 | +0,95 |
+| E6b | 50,99 | 28,39 | 35,8 % | 2,25 | 53,24 | +0,94 |
 
 - Operación = trenes (tren-km × $9.000) + boleteros + otro personal + equipos (amortización 10 años + 10 % de
-  mantención) + comisión bancaria. Costos incrementales: E1 +$37 mil/día (2 boleteros media jornada), E2 +$189 mil/día
-  (comisión sobre el 25 % de los viajes + campaña), E3 +$1,48 M/día (2 viajes × 82 km).
+  mantención) + comisión bancaria.
+- Costos incrementales por día:
+  - E1: +$37 mil (2 boleteros media jornada).
+  - E2: +$189 mil (comisión sobre el 25 % de los viajes, más la campaña).
+  - E3: +$1,48 M (2 viajes × 82 km).
+  - **E6a: +$3,54 M sobre E4.** Son 3 salidas dobles × 2 viajes de la unidad acoplada × 82 km × 80 % del costo por
+    tren-km, porque no hace falta otro maquinista [S].
+  - **E6b: +$4,43 M sobre E4** (3 salidas × 2 viajes × 82 km).
 - Costo de espera = horas-pasajero en la punta (tiempo total hasta la salida × pasajeros) × $3.000/h.
-- Con demanda ×1,2 (ingresos $79,4 M): Δ costo total E1 −0,13 · E2 0,00 · E3 −2,15 · **E4 −2,31** · E5 −2,15.
-- **Sensibilidad al costo por tren-km**: el margen se anula con $13.600/tren-km en el caso base y con $13.100 en
-  E3/E4/E5; con el supuesto de $9.000 hay holgura de ≈ 45 %.
+- **E6 contra E4, con ×1,2:**
+  - E6a suma $3,54 M/día de operación y ahorra $0,28 M/día de espera; E6b suma $4,43 M y ahorra $1,18 M.
+  - Las dos quedan **≈ $3,25 M/día sobre E4** en costo total. Eso equivale a ≈ $12.000 por cada uno de los ≈ 270
+    pasajeros diarios que E4 deja abajo, o ≈ $810 M al año.
+  - El valor del tiempo ahorrado no paga la capacidad extra: E6 se justifica como **nivel de servicio** (nadie
+    queda en el andén), no por costo total.
+- **Sensibilidad al costo por tren-km** (punto en que el margen se anula):
+
+  | Escenario | Margen = 0 con… |
+  |---|---|
+  | Base | $13.600/tren-km |
+  | E4 | $13.100/tren-km |
+  | E6a | $12.100/tren-km |
+  | E6b | $11.900/tren-km |
+
+  Con el supuesto de $9.000, la holgura es de ≈ 45 % en la base y de ≈ 33 % en E6b.
 
 ---
 
 ## 8. Conclusiones y recomendación
 
-1. **El cuello de botella principal es el itinerario, no la estación.** El hueco de 40 min entre las 19:00 y las
-   19:40 en plena hora peak hace que el tren de 19:40 deje ≈ 490 personas abajo todos los días y ≈ 1.000 pasajeros
-   no suban a su primer tren. Ya está saturado con la demanda actual (límite < ×0,8).
+1. **El cuello de botella principal es el itinerario, no la estación.**
+   - El hueco de 40 min entre las 19:00 y las 19:40, en plena hora peak, hace que el tren de 19:40 deje ≈ 490
+     personas abajo todos los días; en total ≈ 1.000 pasajeros no suben a su primer tren.
+   - El itinerario actual solo funciona sin dejar gente abajo hasta **15,5 pax/min de media (20,0 en el peak), el
+     62 % de la demanda actual**.
 2. **La boletería está en su límite** (ρ peak 0,98; Wq 7 min, p95 16 min) y con 10 % más de demanda pasa de 10 min.
 3. Torniquetes y Tren Nos tienen holgura de más del doble de la demanda actual.
-4. **Recomendación: E4 (abrir las 4 boleterías en punta + salida extra a las 19:20).**
-   - Es el de **menor costo total**: $49,16 M/día, $0,59 M/día menos que hoy (≈ $148 M al año en 250 días hábiles);
-     con ×1,2, $2,31 M/día menos.
+4. **Recomendación hoy: E4 (abrir las 4 boleterías en punta + salida extra a las 19:20).**
+   - Es el de **menor costo total**, tanto con la demanda actual como con ×1,2: $49,16 M/día, $0,59 M/día menos que
+     hoy (≈ $148 M al año en 250 días hábiles); con ×1,2, $2,31 M/día menos.
    - Baja el tiempo total medio de Rancagua de **21,0 a 11,6 min** (p95 de 47,6 a 27,5), el de quien recarga de
      30,6 a 13,3 min, y los pasajeros que quedan abajo de ≈ 1.001 a ≈ 5.
-   - Sube el límite de carga de < ×0,8 a ×1,1.
-   - Cuesta $1,51 M/día de operación (el margen baja de 31,9 % a 29,6 %, sigue positivo); el ahorro de espera
+   - Sube el límite del tren de 0,62 a **1,10 veces la demanda actual (27,5 pax/min de media, 35,5 en el peak)**.
+   - Cuesta $1,51 M/día de operación (el margen baja de 31,9 % a 29,6 % y sigue positivo); el ahorro de espera
      ($2,11 M/día) lo paga. La parte de boletería cuesta solo $37 mil/día.
    - E5 (tarjeta bancaria en vez de boleteros) logra casi lo mismo en tiempos, pero la comisión lo hace más caro
      que E4. Es una alternativa si no hay personal disponible.
-5. **Para el crecimiento de la demanda (×1,2)** E4 no basta: hay que reforzar también las salidas de 18:00 y 20:15
-   (o usar tren doble en la punta), que pasan a ser los nuevos cuellos de botella.
+5. **Cuando la demanda pase de ×1,1** (≈ +10 %; al ritmo de +7,4 % anual, en algo más de un año), E4 empieza a dejar
+   gente abajo en las salidas de 18:00, 19:20 y 20:15. Para que con ×1,2 nadie quede abajo hace falta **E6**:
+   - **E6a (unidad doble en 18:00, 19:20 y 20:15)** es la opción recomendada para ese paso. Cuesta $3,54 M/día más
+     que E4 y mantiene el margen en 36,9 % con ×1,2. Sube el límite a ×1,39 (34,8 pax/min de media) y no necesita
+     nuevos surcos en la vía: usa las mismas salidas.
+   - **E6b (salidas extra 17:45, 19:10 y 20:00)** tiene el mismo costo total que E6a con ×1,2 ($53,24 vs
+     $53,25 M/día) y baja mucho más el tiempo de viaje (8,3 vs 11,6 min). Pero cuesta $0,88 M/día más de operación
+     y exige tres surcos adicionales en la punta con solo 2 vías en Alameda. Conviene si EFE tiene capacidad de vía
+     y maquinistas disponibles.
+   - En costo total, E6 queda ≈ $3,25 M/día sobre E4: es una decisión de **nivel de servicio**, no de costo.
 
 ---
 
@@ -361,8 +433,11 @@ Día hábil completo del servicio Rancagua (56 viajes de 82 km), millones de $ p
   pasajeros que ven el tren lleno prefieran otro medio.
 - La ventana de puertas es independiente entre trenes salvo por las 2 vías.
 - La economía usa costos supuestos (tren-km, sueldos, equipos) y evalúa el **margen operativo del servicio**, no
-  la empresa (EFE recibe transferencias del Estado). Se asume que la salida de 19:20 no atrae demanda nueva
+  la empresa (EFE recibe transferencias del Estado). Se asume que las salidas nuevas no atraen demanda nueva
   (conservador).
+- E6a supone que EFE tiene unidades de reserva para acoplar en la punta (no se cobra material rodante nuevo), que
+  el andén admite trenes dobles y que la unidad acoplada cuesta el 80 % del tren-km. E6b supone que hay surcos
+  disponibles para tres salidas más en la punta.
 - El costo de espera usa un valor del tiempo único y solo la punta tarde; la mañana se toma como despreciable.
 - El tren Nos solo entra en la simulación y en el costo de espera; no se evalúa económicamente.
 

@@ -35,7 +35,8 @@ plt.rcParams.update({"font.size": 13, "axes.titlesize": 15, "axes.titleweight": 
 NOMBRE_COMPONENTE = {"Boletería R": "Boletería Rancagua", "Torniquetes R": "Torniquetes Rancagua",
                      "Torniquetes N": "Torniquetes Nos"}
 CORTO = {"Base": "actual", "E1": "4 boleterías", "E2": "Tarjeta\nbancaria", "E3": "Salida\n19:20",
-         "E4": "E1 + E3", "E5": "E2 + E3"}
+         "E4": "E1 + E3", "E5": "E2 + E3", "E6a": "E4 +" + chr(10) + "unidad doble",
+         "E6b": "E4 +" + chr(10) + "3 salidas"}
 
 
 def coma(decimales=0):
@@ -55,6 +56,9 @@ def leer(nombre):
         filas = list(csv.DictReader(f))
     for fila in filas:
         for k, v in fila.items():
+            if v == "infinito":
+                fila[k] = float("inf")
+                continue
             try:
                 fila[k] = float(v)
             except (ValueError, TypeError):
@@ -204,14 +208,15 @@ def prueba_carga():
     a2.plot(m, [f["tornR_rho_peak"] for f in detalle], "-s", color=AZUL, lw=2, label="Torniquetes Rancagua")
     a2.plot(m, [f["tornN_rho_peak"] for f in detalle], "-^", color=OSCURO, lw=2, label="Torniquetes Nos")
     a2.axhline(0.95, color=ROJO, ls="--")
-    a2.set_ylim(0, 1.05)
+    a2.set_ylim(0, 1.3)
+    a2.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
     a2.set_ylabel("ρ en la hora peak")
     a2.yaxis.set_major_formatter(coma(1))
     a2.set_title("Utilización en la hora peak")
-    a2.legend(loc="center left", bbox_to_anchor=(0.0, 0.62))
+    a2.legend(loc="upper left", ncol=3, fontsize=10.5)
 
-    a3.plot(m, [f["R_pct_abajo"] for f in detalle], "-o", color=AZUL, lw=2.5, label="Rancagua")
-    a3.plot(m, [f["N_pct_abajo"] for f in detalle], "-^", color=OSCURO, lw=2, label="Nos")
+    a3.plot(m, [f["R_porc_abajo"] for f in detalle], "-o", color=AZUL, lw=2.5, label="Rancagua")
+    a3.plot(m, [f["N_porc_abajo"] for f in detalle], "-^", color=OSCURO, lw=2, label="Nos")
     a3.axhline(1, color=ROJO, ls="--")
     a3.text(m[-1], 2.5, "umbral 1 %", color=ROJO, ha="right", fontsize=11)
     a3.set_ylabel("% pasajeros que no caben en su tren")
@@ -243,7 +248,7 @@ def limites_escenarios():
     filas = leer("carga_limites.csv")
     componentes = ["Boletería R", "Torniquetes R", "Trenes Rancagua", "Torniquetes N", "Trenes Nos"]
     colores = [VERDE, AZUL, ROJO, OSCURO, GRIS]
-    fig, ax = plt.subplots(figsize=(15, 6))
+    fig, ax = plt.subplots(figsize=(17, 6.3))
     ancho = 0.16
     for j, (c, color) in enumerate(zip(componentes, colores)):
         valores = [next(f for f in filas if f["escenario"] == e and f["componente"] == c) for e in E.ESCENARIOS]
@@ -254,7 +259,7 @@ def limites_escenarios():
                     ha="center", fontsize=9.5, rotation=90 if len(v["limite"]) > 3 else 0)
     ax.axhline(1.0, color=OSCURO, ls=":", lw=1.2)
     ax.axhline(1.2, color=ROJO, ls="--", lw=1.2)
-    ax.text(len(E.ESCENARIOS) - 0.5, 1.23, "demanda ×1,2", color=ROJO, ha="right", fontsize=11)
+    ax.text(-0.45, 1.23, "demanda ×1,2", color=ROJO, ha="left", fontsize=11)
     ax.set_xticks(range(len(E.ESCENARIOS)), [f"{e}\n{CORTO[e]}" for e in E.ESCENARIOS], fontsize=11)
     ax.set_ylabel("Límite de demanda (× la actual)")
     ax.set_ylim(0, 2.45)
@@ -297,7 +302,7 @@ def comparacion_formulas():
 
 def escenarios():
     filas = leer("escenarios_resumen.csv")
-    fig, ejes = plt.subplots(1, 3, figsize=(16, 6))
+    fig, ejes = plt.subplots(1, 3, figsize=(18, 6.2))
     x = range(len(E.ESCENARIOS))
     ancho = 0.38
     for a, clave, titulo, dec in ((ejes[0], "R_total_medio", "Tiempo total hasta la salida del tren\n(Rancagua, min)", 1),
@@ -311,15 +316,15 @@ def escenarios():
             for xx, s in zip(xs, serie):
                 a.text(xx, s[clave] + s[clave + "_ic95"], num(s[clave], dec), ha="center", va="bottom",
                        fontsize=9.5, rotation=90)
-        a.set_xticks(list(x), E.ESCENARIOS)
+        a.set_xticks(list(x), E.ESCENARIOS, fontsize=11)
         a.set_title(titulo, fontsize=13.5)
         a.yaxis.set_major_formatter(coma(0))
         a.set_ylim(0, a.get_ylim()[1] * 1.18)
     ejes[0].legend(loc="upper right")
     fig.suptitle("Escenarios (30 réplicas): la salida de 19:20 (E3) baja el tiempo de todos; "
                  "E1/E2 eliminan la fila de boletería", fontsize=15, fontweight="bold", x=0.01, ha="left")
-    fig.text(0.01, -0.02, "E1: 4 boleterías · E2: tarjeta bancaria · E3: salida 19:20 · E4: E1+E3 · E5: E2+E3",
-             fontsize=12)
+    fig.text(0.01, -0.02, "E1: 4 boleterías · E2: tarjeta bancaria · E3: salida 19:20 · E4: E1+E3 · E5: E2+E3 · "
+             "E6a: E4 + unidad doble 18:00, 19:20 y 20:15 · E6b: E4 + salidas 17:45, 19:10 y 20:00", fontsize=12)
     fig.tight_layout()
     return guardar(fig, "07_escenarios.png")
 
@@ -327,7 +332,7 @@ def escenarios():
 def economia():
     filas = leer("economia_escenarios.csv")
     sens = leer("economia_sensibilidad.csv")
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(16, 6.4), gridspec_kw={"width_ratios": [1.25, 1]})
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(18, 6.6), gridspec_kw={"width_ratios": [1.45, 1]})
     otros = [e for e in E.ESCENARIOS if e != "Base"]
     ancho = 0.2
     for k, (mult, clave, color, etiqueta) in enumerate((
@@ -351,7 +356,7 @@ def economia():
     a1.set_ylim(a1.get_ylim()[0] * 1.35, a1.get_ylim()[1] * 1.35)
 
     costos = [int(k.split("_")[1]) for k in sens[0] if k.startswith("margen_")]
-    for e, color, estilo in (("Base", OSCURO, "-"), ("E3", AZUL, "--"), ("E5", VERDE, "-.")):
+    for e, color, estilo in (("Base", OSCURO, "-"), ("E4", AZUL, "--"), ("E6a", GRIS, ":"), ("E6b", VERDE, "-.")):
         fila = next(s for s in sens if s["escenario"] == e)
         a2.plot(costos, [fila[f"margen_{c}"] / 1e6 for c in costos], estilo, color=color, lw=2.5,
                 label=f"{e}: equilibrio ${num(fila['equilibrio_costo_tren_km'], 0)}/tren-km")
@@ -366,7 +371,7 @@ def economia():
     a2.legend(loc="lower left", fontsize=10.5)
     base = next(f for f in filas if f["escenario"] == "Base" and f["multiplicador"] == 1.0)
     fig.suptitle(f"Economía del día hábil: ingresos ${num(base['ingresos'] / 1e6)} M, margen base "
-                 f"${num(base['margen'] / 1e6)} M ({num(base['margen_pct'], 0)} %)", fontsize=16,
+                 f"${num(base['margen'] / 1e6)} M ({num(base['margen_porc'], 0)} %)", fontsize=16,
                  fontweight="bold", x=0.01, ha="left")
     fig.tight_layout()
     return guardar(fig, "08_economia.png")

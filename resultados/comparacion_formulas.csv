@@ -1,5 +1,5 @@
 metodo,lambda,rho,Lq,Wq,W,Lq_peak,Wq_ic95,Lq_peak_ic95,rho_peak
-M/M/2 con λ promedio,1.0,0.9167,9.6449,9.6449,11.4783,nan,,,
-M/G/2 (Allen–Cunneen) con λ promedio,1.0,0.9167,5.6793,5.6793,7.5127,nan,,,
-M/M/2 con λ del peak,1.2923,1.1846,inf,inf,inf,nan,,,
+M/M/2 con λ promedio,1.0,0.9167,9.6449,9.6449,11.4783,,,,
+M/G/2 (Allen–Cunneen) con λ promedio,1.0,0.9167,5.6793,5.6793,7.5127,,,,
+M/M/2 con λ del peak,1.2923,1.1846,infinito,infinito,infinito,,,,
 Simulación CIW (30 réplicas),0.9983,0.8921,7.2487,7.1673,8.9913,9.649,1.4578,1.7839,0.9845

@@ -252,7 +252,7 @@ def replica(config, r):
         totales = [trenes_res[servicio][tren_de[pid][1]]["salida"] - entrada[pid]
                    for pid in ids if tren_de.get(pid, (None, None))[1] is not None]
         servicios[servicio] = {"n": len(ids), "quedan_abajo": abajo,
-                               "pct_abajo": 100.0 * abajo / len(ids) if ids else 0.0,
+                               "porc_abajo": 100.0 * abajo / len(ids) if ids else 0.0,
                                "horas_pasajero": float(np.sum(totales)) / 60.0,
                                "total_medio": _media(totales), "total_p95": _p95(totales)}
 
@@ -371,8 +371,8 @@ def tabla_trenes(resultados, servicio):
             media, ic = media_ic(valores)
             fila[nombre], fila[nombre + "_ic95"] = media, ic
         fila["demanda_max"] = max(demanda)
-        fila["pct_replicas_sobre_capacidad"] = 100.0 * sum(e > 0 for e in exceso) / len(exceso)
-        fila["ocupacion_pct"] = 100.0 * fila["suben"] / t0["capacidad"]
+        fila["porc_replicas_sobre_capacidad"] = 100.0 * sum(e > 0 for e in exceso) / len(exceso)
+        fila["ocupacion_porc"] = 100.0 * fila["suben"] / t0["capacidad"]
         filas.append(fila)
     return filas
 
@@ -388,5 +388,20 @@ def guardar_csv(filas, nombre):
         escritor = csv.DictWriter(f, fieldnames=columnas)
         escritor.writeheader()
         for fila in filas:
-            escritor.writerow({k: (round(v, 4) if isinstance(v, float) else v) for k, v in fila.items()})
+            escritor.writerow({k: _celda(v) for k, v in fila.items()})
     return ruta
+
+
+def _celda(v):
+    """Valor de una celda del CSV, en español: sí/no, «infinito» y vacío en vez de True/False, inf y nan."""
+    if isinstance(v, bool):
+        return "sí" if v else "no"
+    if isinstance(v, float):
+        if math.isinf(v):
+            return "infinito" if v > 0 else "-infinito"
+        if math.isnan(v):
+            return ""
+        return round(v, 4)
+    if v is None:
+        return ""
+    return v

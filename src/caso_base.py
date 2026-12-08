@@ -34,13 +34,13 @@ def imprimir_resumen(estaciones, tiempo_total, trenes_r, trenes_n):
     print(f"{'Salida':6} {'Ventana':>7} {'Quieren':>8} {'Suben':>6} {'Exceso':>7} {'Máx':>5} {'% rép. sobre cap.':>17}")
     for f in trenes_r:
         print(f"{f['salida']:6} {f['ventana_min']:7.1f} {f['demanda']:8.0f} {f['suben']:6.0f} "
-              f"{f['exceso']:7.0f} {f['demanda_max']:5d} {f['pct_replicas_sobre_capacidad']:17.0f}")
+              f"{f['exceso']:7.0f} {f['demanda_max']:5d} {f['porc_replicas_sobre_capacidad']:17.0f}")
 
     medidos_n = [f for f in trenes_n if P.VENTANA_MEDICION[0] <= P.hora(int(f["salida"][:2]), int(f["salida"][3:])) <= P.FIN_LLEGADAS]
     peor = max(medidos_n, key=lambda f: f["demanda"])
     print(f"\nTren Nos (capacidad 1.024): el más cargado sale {peor['salida']} con {peor['demanda']:.0f} pax en promedio "
           f"(máx. {peor['demanda_max']}); trenes sobre capacidad: "
-          f"{sum(f['pct_replicas_sobre_capacidad'] > 0 for f in trenes_n)}")
+          f"{sum(f['porc_replicas_sobre_capacidad'] > 0 for f in trenes_n)}")
 
 
 def main():

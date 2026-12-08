@@ -1,4 +1,4 @@
-fraccion_boleteria,Lq_peak,Lq_peak_ic95,pct_replicas_Lq_entre_5_y_20,Wq_boleteria,rho_peak,tipo
+fraccion_boleteria,Lq_peak,Lq_peak_ic95,porc_replicas_Lq_entre_5_y_20,Wq_boleteria,rho_peak,tipo
 0.03,2.358,0.7767,10.0,1.5991,0.8421,grilla
 0.0325,3.5774,1.0367,23.3333,2.5165,0.8825,grilla
 0.035,4.7884,1.3238,40.0,3.2566,0.9358,grilla

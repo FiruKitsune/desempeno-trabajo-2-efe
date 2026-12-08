@@ -64,7 +64,7 @@ def main():
     for k, valor_teorico in teorico.items():
         media, ic = S.media_ic([r[k] for r in reps])
         filas.append({"indicador": k, "teorico_erlang_c": valor_teorico, "simulado_ciw": media,
-                      "ic95": ic, "error_relativo_pct": 100 * (media - valor_teorico) / valor_teorico,
+                      "ic95": ic, "error_relativo_porc": 100 * (media - valor_teorico) / valor_teorico,
                       "teorico_dentro_del_ic95": abs(media - valor_teorico) <= ic})
     ruta = S.guardar_csv(filas, "validacion_mm3.csv")
 
@@ -72,7 +72,7 @@ def main():
     print(f"{'Indicador':10} {'Erlang C':>9} {'CIW':>9} {'± IC95':>8} {'Error %':>8}  ¿Dentro del IC?")
     for f in filas:
         print(f"{f['indicador']:10} {f['teorico_erlang_c']:9.4f} {f['simulado_ciw']:9.4f} {f['ic95']:8.4f} "
-              f"{f['error_relativo_pct']:8.2f}  {'sí' if f['teorico_dentro_del_ic95'] else 'no'}")
+              f"{f['error_relativo_porc']:8.2f}  {'sí' if f['teorico_dentro_del_ic95'] else 'no'}")
     print("Guardado en", ruta)
 
 

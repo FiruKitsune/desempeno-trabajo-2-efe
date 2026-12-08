@@ -30,7 +30,7 @@ FECHA_LEJANA = 1e6   # fin del último turno de los andenes: así el Schedule nu
 # ---------------------------------------------------------------------------
 # Itinerarios y ventanas de puertas
 # ---------------------------------------------------------------------------
-def itinerario_rancagua(salidas, semilla):
+def itinerario_rancagua(salidas, semilla, dobles=()):
     """Genera, para una réplica, la ventana de puertas abiertas de cada tren a Rancagua.
 
     Por tren k (en orden de salida):
@@ -47,7 +47,10 @@ def itinerario_rancagua(salidas, semilla):
     Cada tren sortea sus tiempos con un generador propio, identificado por la semilla de la réplica
     y su hora de salida. Así, si un escenario agrega una salida (19:20), los demás trenes conservan
     sus mismos sorteos y la comparación entre escenarios no se contamina con ruido.
+
+    `dobles`: salidas que corren con unidad doble (2 × 717 pax y el doble de puertas), escenario E6.
     """
+    dobles = {round(d, 6) for d in dobles}
     trenes = []
     salidas = sorted(salidas)
     for k, salida in enumerate(salidas):
@@ -57,8 +60,10 @@ def itinerario_rancagua(salidas, semilla):
             en_anden = max(en_anden, salidas[k - P.VIAS_RANCAGUA])
         abre = en_anden + rng.uniform(*P.DESCENSO_VENTILACION)
         abre = min(abre, salida - P.VENTANA_MINIMA)
+        unidades = 2 if round(salida, 6) in dobles else 1
         trenes.append({"salida": salida, "en_anden": en_anden, "abre": abre,
-                       "capacidad": P.CAPACIDAD_RANCAGUA})
+                       "capacidad": unidades * P.CAPACIDAD_RANCAGUA,
+                       "puertas": unidades * P.PUERTAS_RANCAGUA})
     return trenes
 
 
@@ -88,13 +93,15 @@ def schedule_andenes(trenes, puertas):
     CIW interpreta numbers_of_servers[i] como los servidores vigentes hasta shift_end_dates[i]
     (desde el fin del turno anterior, o desde t = 0 en el primero). Tramos consecutivos con la
     misma cantidad se fusionan, porque las fechas de fin deben ser estrictamente crecientes.
+    Si un tren trae su propia cantidad de puertas (unidad doble), se usa esa.
     """
     cortes = sorted({0.0} | {max(0.0, t["abre"]) for t in trenes} | {t["salida"] for t in trenes})
     numeros, fines = [], []
     for inicio, fin in zip(cortes, cortes[1:] + [FECHA_LEJANA]):
         proximos = [t for t in trenes if t["salida"] > inicio]
         proximo = min(proximos, key=lambda t: t["salida"]) if proximos else None
-        servidores = puertas if proximo is not None and proximo["abre"] <= inicio else 0
+        abierto = proximo is not None and proximo["abre"] <= inicio
+        servidores = proximo.get("puertas", puertas) if abierto else 0
         if numeros and numeros[-1] == servidores:
             fines[-1] = fin          # mismo número de servidores: se alarga el turno anterior
         else:
@@ -201,7 +208,7 @@ def preparar_replica(config, replica):
       aunque cambie la demanda o la cantidad de servidores.
     """
     semilla = P.SEMILLA_BASE + replica
-    trenes_r = itinerario_rancagua(config["salidas_rancagua"], semilla)
+    trenes_r = itinerario_rancagua(config["salidas_rancagua"], semilla, config.get("dobles_rancagua", ()))
     trenes_n = itinerario_nos()
     ciw.seed(semilla)
     red = construir_red(config, trenes_r, trenes_n)

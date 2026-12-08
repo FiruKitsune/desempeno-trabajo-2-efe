@@ -1,31 +1,41 @@
 escenario,componente,limite_m,limite,falla_primero
-Base,Boletería R,1.0,"1,0",False
-Base,Torniquetes R,2.1,"> 2,0",False
-Base,Trenes Rancagua,0.7,"< 0,8",True
-Base,Torniquetes N,2.1,"> 2,0",False
-Base,Trenes Nos,2.1,"> 2,0",False
-E1,Boletería R,2.1,"> 2,0",False
-E1,Torniquetes R,2.1,"> 2,0",False
-E1,Trenes Rancagua,0.7,"< 0,8",True
-E1,Torniquetes N,2.1,"> 2,0",False
-E1,Trenes Nos,2.1,"> 2,0",False
-E2,Boletería R,2.1,"> 2,0",False
-E2,Torniquetes R,2.1,"> 2,0",False
-E2,Trenes Rancagua,0.7,"< 0,8",True
-E2,Torniquetes N,2.1,"> 2,0",False
-E2,Trenes Nos,2.1,"> 2,0",False
-E3,Boletería R,1.0,"1,0",True
-E3,Torniquetes R,2.1,"> 2,0",False
-E3,Trenes Rancagua,1.0,"1,0",True
-E3,Torniquetes N,2.1,"> 2,0",False
-E3,Trenes Nos,2.1,"> 2,0",False
-E4,Boletería R,2.1,"> 2,0",False
-E4,Torniquetes R,2.1,"> 2,0",False
-E4,Trenes Rancagua,1.1,"1,1",True
-E4,Torniquetes N,2.1,"> 2,0",False
-E4,Trenes Nos,2.1,"> 2,0",False
-E5,Boletería R,2.1,"> 2,0",False
-E5,Torniquetes R,2.1,"> 2,0",False
-E5,Trenes Rancagua,1.0,"1,0",True
-E5,Torniquetes N,2.1,"> 2,0",False
-E5,Trenes Nos,2.1,"> 2,0",False
+Base,Boletería R,1.0,"1,0",no
+Base,Torniquetes R,2.1,"> 2,0",no
+Base,Trenes Rancagua,0.6,"0,6",sí
+Base,Torniquetes N,2.1,"> 2,0",no
+Base,Trenes Nos,2.1,"> 2,0",no
+E1,Boletería R,2.1,"> 2,0",no
+E1,Torniquetes R,2.1,"> 2,0",no
+E1,Trenes Rancagua,0.6,"0,6",sí
+E1,Torniquetes N,2.1,"> 2,0",no
+E1,Trenes Nos,2.1,"> 2,0",no
+E2,Boletería R,2.1,"> 2,0",no
+E2,Torniquetes R,2.1,"> 2,0",no
+E2,Trenes Rancagua,0.6,"0,6",sí
+E2,Torniquetes N,2.1,"> 2,0",no
+E2,Trenes Nos,2.1,"> 2,0",no
+E3,Boletería R,1.0,"1,0",sí
+E3,Torniquetes R,2.1,"> 2,0",no
+E3,Trenes Rancagua,1.0,"1,0",sí
+E3,Torniquetes N,2.1,"> 2,0",no
+E3,Trenes Nos,2.1,"> 2,0",no
+E4,Boletería R,2.1,"> 2,0",no
+E4,Torniquetes R,2.1,"> 2,0",no
+E4,Trenes Rancagua,1.1,"1,1",sí
+E4,Torniquetes N,2.1,"> 2,0",no
+E4,Trenes Nos,2.1,"> 2,0",no
+E5,Boletería R,2.1,"> 2,0",no
+E5,Torniquetes R,2.1,"> 2,0",no
+E5,Trenes Rancagua,1.0,"1,0",sí
+E5,Torniquetes N,2.1,"> 2,0",no
+E5,Trenes Nos,2.1,"> 2,0",no
+E6a,Boletería R,2.1,"> 2,0",no
+E6a,Torniquetes R,2.1,"> 2,0",no
+E6a,Trenes Rancagua,1.3,"1,3",sí
+E6a,Torniquetes N,2.1,"> 2,0",no
+E6a,Trenes Nos,2.1,"> 2,0",no
+E6b,Boletería R,2.1,"> 2,0",no
+E6b,Torniquetes R,2.1,"> 2,0",no
+E6b,Trenes Rancagua,1.3,"1,3",sí
+E6b,Torniquetes N,2.1,"> 2,0",no
+E6b,Trenes Nos,2.1,"> 2,0",no

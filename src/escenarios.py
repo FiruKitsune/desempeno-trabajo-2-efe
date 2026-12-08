@@ -6,6 +6,8 @@
     E3    salida adicional a Rancagua a las 19:20
     E4    E1 + E3
     E5    E2 + E3
+    E6a   E4 + unidad doble en las salidas de 18:00, 19:20 y 20:15
+    E6b   E4 + tres salidas simples adicionales: 17:45, 19:10 y 20:00
 
 ¿Por qué ×1,2? Rancagua pasó de 29.070 pax/día (jul-2025) a 30.670 (abr-2026): +5,5 % en 9 meses
 ≈ +7,4 % anual; a ese ritmo la demanda sube 20 % en unos 2,5 años.
@@ -24,22 +26,37 @@ DESCRIPCION = {
     "E3": "Salida extra 19:20",
     "E4": "E1 + E3",
     "E5": "E2 + E3",
+    "E6a": "E4 + unidad doble 18:00, 19:20 y 20:15",
+    "E6b": "E4 + salidas extra 17:45, 19:10 y 20:00",
 }
 ESCENARIOS = list(DESCRIPCION)
 MULTIPLICADORES = [1.0, 1.2]
 
+# Qué cambia cada escenario respecto de la situación actual.
+CAMBIOS = {
+    "Base": {},
+    "E1": {"boleterias": True},
+    "E2": {"bancaria": True},
+    "E3": {"salidas": [P.SALIDA_EXTRA_E3]},
+    "E4": {"boleterias": True, "salidas": [P.SALIDA_EXTRA_E3]},
+    "E5": {"bancaria": True, "salidas": [P.SALIDA_EXTRA_E3]},
+    "E6a": {"boleterias": True, "salidas": [P.SALIDA_EXTRA_E3], "dobles": P.DOBLES_E6A},
+    "E6b": {"boleterias": True, "salidas": [P.SALIDA_EXTRA_E3] + P.SALIDAS_EXTRA_E6B},
+}
+
 
 def config_escenario(nombre, multiplicador=1.0):
     """Configuración (diccionario para modelo.py) del escenario pedido, con la demanda multiplicada."""
+    cambios = CAMBIOS[nombre]
     c = P.config_base()
     c["multiplicador_demanda"] = multiplicador
-    if nombre in ("E1", "E4"):
+    if cambios.get("boleterias"):
         c["servidores_boleteria"] = P.SERVIDORES_BOLETERIA_E1
-    if nombre in ("E2", "E5"):
+    if cambios.get("bancaria"):
         c["fraccion_boleteria"] = P.FRACCION_BOLETERIA_E2
         c["fraccion_bancaria"] = P.FRACCION_BANCARIA_E2
-    if nombre in ("E3", "E4", "E5"):
-        c["salidas_rancagua"] = sorted(c["salidas_rancagua"] + [P.SALIDA_EXTRA_E3])
+    c["salidas_rancagua"] = sorted(c["salidas_rancagua"] + cambios.get("salidas", []))
+    c["dobles_rancagua"] = list(cambios.get("dobles", []))
     return c
 
 
@@ -57,8 +74,13 @@ def resumen(nombre, multiplicador, resultados):
     for clase in ("Recarga", "TarjetaEFE", "Bancaria", "Nos"):
         agregar(f"total_{clase}", [r["clases"][clase]["total"] for r in resultados])
     for servicio, corto in (("Rancagua", "R"), ("Nos", "N")):
-        for m in ("n", "quedan_abajo", "pct_abajo", "horas_pasajero", "total_medio", "total_p95"):
+        for m in ("n", "quedan_abajo", "porc_abajo", "horas_pasajero", "total_medio", "total_p95"):
             agregar(f"{corto}_{m}", [r["servicios"][servicio][m] for r in resultados])
+    # Trenes a Rancagua cuya demanda media supera la capacidad (exceso medio ≥ 1 pasajero).
+    trenes = S.tabla_trenes(resultados, "Rancagua")
+    sobre = [t for t in trenes if t["exceso"] >= 1.0]
+    fila["R_trenes_sobre_capacidad"] = len(sobre)
+    fila["R_salidas_sobre_capacidad"] = " ".join(t["salida"] for t in sobre) or "ninguna"
     return fila
 
 

@@ -1,12 +1,12 @@
-Ejecución completa: 2026-12-08 18:06
+Ejecución completa: 2026-12-08 18:26
 Python 3.15.2 · CIW 3.2.7 · numpy 2.5.5 · Windows · procesos en paralelo: 11
 
-Validación M/M/3                     3.4 s
-Calibración de la boletería         55.2 s
-Caso base                            6.8 s
-Comparación con fórmulas             6.7 s
-Escenarios de mejora                81.7 s
-Pruebas de carga                   204.0 s
+Validación M/M/3                     3.2 s
+Calibración de la boletería         54.4 s
+Caso base                            6.7 s
+Comparación con fórmulas             6.8 s
+Escenarios de mejora               106.1 s
+Pruebas de carga                   336.4 s
 Economía                             0.0 s
-Gráficos                             3.3 s
-TOTAL                              361.1 s (6.0 min)
+Gráficos                             3.7 s
+TOTAL                              517.3 s (8.6 min)

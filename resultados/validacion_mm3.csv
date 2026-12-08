@@ -1,7 +1,7 @@
-indicador,teorico_erlang_c,simulado_ciw,ic95,error_relativo_pct,teorico_dentro_del_ic95
-rho,0.8333,0.8311,0.0075,-0.2652,True
-Wq,2.3408,2.3194,0.1721,-0.914,True
-W,4.0075,3.9822,0.1765,-0.6301,True
-Lq,3.5112,3.4776,0.2615,-0.9591,True
-L,6.0112,5.9709,0.2721,-0.6705,True
-P(espera),0.7022,0.6975,0.0135,-0.6773,True
+indicador,teorico_erlang_c,simulado_ciw,ic95,error_relativo_porc,teorico_dentro_del_ic95
+rho,0.8333,0.8311,0.0075,-0.2652,sí
+Wq,2.3408,2.3194,0.1721,-0.914,sí
+W,4.0075,3.9822,0.1765,-0.6301,sí
+Lq,3.5112,3.4776,0.2615,-0.9591,sí
+L,6.0112,5.9709,0.2721,-0.6705,sí
+P(espera),0.7022,0.6975,0.0135,-0.6773,sí

@@ -214,6 +214,20 @@ DIAS_HABILES_ANIO = 250
 # E3: salida adicional a las 19:20 (cubre el hueco de 40 min entre 19:00 y 19:40 en el peak).
 SALIDA_EXTRA_E3 = hora(19, 20)       # [S] mismo tren simple de 717 pax
 VIAJES_EXTRA_E3 = 2                  # [S] el viaje a Rancagua y su regreso (en servicio o en vacío)
+# E6: E4 + más capacidad en el peak para que, con demanda ×1,2, ningún tren quede sobre su capacidad.
+# Con E4 y ×1,2 quedan sobre 717 las salidas de 18:00 (≈ 743), 19:20 (≈ 780) y 20:15 (≈ 852). Dos formas:
+#   E6a: esas tres salidas con UNIDAD DOBLE (2 × 717 = 1.434 pax, 12 puertas), como ya corre el Nos.
+#   E6b: TRES SALIDAS SIMPLES ADICIONALES (17:45, 19:10 y 20:00), cada una antes de un tren saturado.
+# Se probaron también dos dobles (19:20 y 20:15: el 18:00 sigue sobre 717 en el 93 % de las réplicas) y
+# dobles en 18:00 y 19:20 + salida 20:00 (cumple, pero cuesta más que E6a).
+DOBLES_E6A = [hora(18, 0), hora(19, 20), hora(20, 15)]
+SALIDAS_EXTRA_E6B = [hora(17, 45), hora(19, 10), hora(20, 0)]
+# [S] Costo de la segunda unidad acoplada: 80 % del costo por tren-km (energía y mantención se duplican,
+# pero no hace falta otro maquinista). Cada salida doble suma 2 viajes de la unidad extra (ida acoplada y
+# regreso acoplada a un tren al norte). Se supone que EFE tiene unidades de reserva en la punta (no se
+# cobra material rodante nuevo) y que el andén admite trenes dobles (el Nos ya corre doble).
+FACTOR_UNIDAD_ACOPLADA = 0.8
+VIAJES_POR_SALIDA = 2                # ida a Rancagua y regreso, tanto para salidas extra como para dobles
 
 # ---------------------------------------------------------------------------
 # 10. Configuración de un escenario
@@ -230,6 +244,7 @@ def config_base():
         "torniquetes_rancagua": TORNIQUETES_RANCAGUA,
         "torniquetes_nos": TORNIQUETES_NOS,
         "salidas_rancagua": SALIDAS_RANCAGUA,
+        "dobles_rancagua": [],
         "incluir_nos": True,
     })
 

@@ -33,7 +33,7 @@ def evaluar(f, n=P.N_REPLICAS):
     media, ic = S.media_ic(lq)
     dentro = 100.0 * sum(RANGO_OBSERVADO[0] <= x <= RANGO_OBSERVADO[1] for x in lq) / len(lq)
     return {"fraccion_boleteria": f, "Lq_peak": media, "Lq_peak_ic95": ic,
-            "pct_replicas_Lq_entre_5_y_20": dentro, "Wq_boleteria": S.media_ic(wq)[0],
+            "porc_replicas_Lq_entre_5_y_20": dentro, "Wq_boleteria": S.media_ic(wq)[0],
             "rho_peak": S.media_ic(rho)[0]}
 
 
@@ -44,7 +44,7 @@ def main():
         fila["tipo"] = "grilla"
         filas.append(fila)
         print(f"f = {f:.4f} → Lq peak = {fila['Lq_peak']:5.1f} ± {fila['Lq_peak_ic95']:.1f} · "
-              f"ρ peak = {fila['rho_peak']:.2f} · réplicas en 5–20: {fila['pct_replicas_Lq_entre_5_y_20']:.0f} %")
+              f"ρ peak = {fila['rho_peak']:.2f} · réplicas en 5–20: {fila['porc_replicas_Lq_entre_5_y_20']:.0f} %")
 
     # Interpolación lineal entre los puntos que encierran la meta.
     elegido = None

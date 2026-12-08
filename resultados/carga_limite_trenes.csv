@@ -1,0 +1,6 @@
+escenario,limite_grilla,limite_interpolado_m,limite_porc_demanda_actual,lambda_media_pax_min,lambda_peak_pax_min,m_cero_abajo,lambda_media_actual_pax_min,lambda_peak_actual_pax_min
+Base,"0,6",0.6199,61.9925,15.4981,20.0283,0.5,25.0,32.3077
+E3,"1,0",1.0932,109.3184,27.3296,35.3183,0.9,25.0,32.3077
+E4,"1,1",1.1002,110.0183,27.5046,35.5444,0.9,25.0,32.3077
+E6a,"1,3",1.3914,139.1432,34.7858,44.954,1.2,25.0,32.3077
+E6b,"1,3",1.3845,138.4536,34.6134,44.7312,1.2,25.0,32.3077

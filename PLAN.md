@@ -13,6 +13,10 @@ Fechas: el enunciado fijaba entrega el jue 3-dic-2026; hoy es 8-dic → **confir
 > **v2.2 (prompt #4):** pruebas de carga ×0,8–×2,0 con criterio de saturación (sección 6), comparación con M/M/2,
 > escenarios E1–E5 a ×1,0 y ×1,2 (sección 7), economía con sensibilidad (sección 8), gráficos UTEM, comando único
 > `python src/ejecutar_todo.py` y README completo. **Recomendación: E4** (4 boleterías + salida 19:20).
+>
+> **v2.3 (prompt #5):** prueba de carga extendida a ×0,5 (límite del itinerario actual: 62 % de la demanda,
+> 15,5 pax/min), escenario **E6** (E4 + capacidad en el peak, variantes E6a unidad doble y E6b salidas extra) y
+> revisión de idioma (CSV con sí/no e «infinito», columnas `porc_` en vez de `pct_`).
 
 ---
 
@@ -297,14 +301,14 @@ Salidas desde Alameda en la ventana [A]: **17:05** y **17:30** (tarifa baja $2.9
 | `validacion_mm3.py` | ✅ | M/M/3 en CIW vs Erlang C → `resultados/validacion_mm3.csv` |
 | `caso_base.py` | ✅ | 30 réplicas del caso base → `resultados/base_*.csv` |
 | `comparacion_formulas.py` | ✅ | Boletería: M/M/2 y M/G/2 (λ promedio, λ peak, por bloque) vs simulación |
-| `escenarios.py` | ✅ | Base y E1–E5, ×1,0 y ×1,2, 30 réplicas → `escenarios_*.csv` |
-| `pruebas_carga.py` | ✅ | Demanda ×0,8–×2,0, 10 réplicas por punto; límites por componente y escenario → `carga_*.csv` |
+| `escenarios.py` | ✅ | Base y E1–E6b, ×1,0 y ×1,2, 30 réplicas → `escenarios_*.csv` |
+| `pruebas_carga.py` | ✅ | Demanda ×0,5–×2,0, 10 réplicas por punto; límites por componente y escenario y límite interpolado del tren en pax/min → `carga_*.csv` |
 | `economia.py` | ✅ | Ingresos, costos, margen, costo de espera, costo total y sensibilidad al tren-km → `economia_*.csv` |
 | `graficos.py` | ✅ | 8 figuras PNG con colores UTEM → `resultados/0*_*.png` |
 | `ejecutar_todo.py` | ✅ | Comando único: corre todo con semillas fijas y escribe `resultados/ejecucion.txt` |
 | `prototipo_validacion.py` | histórico | Prototipo de la v1 (no se usa) |
 
-Cómo correr (desde la raíz): `pip install -r requirements.txt` y `python src/ejecutar_todo.py` (≈ 6 min con
+Cómo correr (desde la raíz): `pip install -r requirements.txt` y `python src/ejecutar_todo.py` (≈ 9 min con
 12 núcleos; regenera todo `resultados/`). Las réplicas corren en paralelo (`SIM_PROCESOS` fija cuántos procesos).
 
 ### 5.2 Métricas
@@ -365,9 +369,10 @@ y el hueco de 40 min, que dominan el tiempo de todos los pasajeros de Rancagua. 
 
 ## 6. Pruebas de carga (límites máximos)
 
-Ejecutado en el prompt #4 (`src/pruebas_carga.py`): multiplicador de demanda **m = 0,8 a 2,0 (paso 0,1)** sobre
-λ_R y λ_N a la vez, **10 réplicas por punto**, para el caso base y E1–E5. Se redujo el rango de la v2 (1,0–3,0)
-porque todo lo relevante pasa antes de ×1,2 y con ×2,0 los torniquetes siguen holgados.
+Ejecutado en los prompts #4 y #5 (`src/pruebas_carga.py`): multiplicador de demanda **m = 0,5 a 2,0 (paso 0,1)**
+sobre λ_R y λ_N a la vez, **10 réplicas por punto**, para el caso base y E1–E6b. El rango de la v2 (1,0–3,0) se
+cambió porque todo lo relevante pasa antes de ×1,2; en el prompt #5 se extendió de 0,8 a 0,5 porque el tren a
+Rancagua ya fallaba en 0,8.
 
 **Criterio de saturación** (un componente falla en m si se cumple la condición en el promedio de las réplicas):
 
@@ -377,18 +382,23 @@ porque todo lo relevante pasa antes de ×1,2 y con ×2,0 los torniquetes siguen 
 | Torniquetes | Wq > 0,5 min o ρ peak ≥ 0,95 | Un torniquete no debería tener fila; con ρ ≥ 0,95 cualquier ráfaga la forma |
 | Trenes | ≥ 1 % de los pasajeros del servicio queda abajo | Dejar gente en el andén es falla de servicio aunque sea poca |
 
-**Límite** = mayor m de la grilla sin falla en ese punto ni en ninguno menor ("< 0,8" si ya falla en 0,8; "> 2,0"
+**Límite** = mayor m de la grilla sin falla en ese punto ni en ninguno menor ("< 0,5" si ya falla en 0,5; "> 2,0"
 si nunca falla).
 
 | Escenario | Boletería R | Torniquetes R | Trenes Rancagua | Torniquetes N | Trenes Nos |
 |---|---|---|---|---|---|
-| Base | 1,0 | > 2,0 | **< 0,8** (primero) | > 2,0 | > 2,0 |
-| E1 / E2 | > 2,0 | > 2,0 | **< 0,8** (primero) | > 2,0 | > 2,0 |
+| Base | 1,0 | > 2,0 | **0,6** (primero) | > 2,0 | > 2,0 |
+| E1 / E2 | > 2,0 | > 2,0 | **0,6** (primero) | > 2,0 | > 2,0 |
 | E3 | **1,0** (empate) | > 2,0 | **1,0** (empate) | > 2,0 | > 2,0 |
 | E4 | > 2,0 | > 2,0 | **1,1** (primero) | > 2,0 | > 2,0 |
 | E5 | > 2,0 | > 2,0 | **1,0** (primero) | > 2,0 | > 2,0 |
+| E6a / E6b | > 2,0 | > 2,0 | **1,3** (primero) | > 2,0 | > 2,0 |
 
-Resultado: lo primero que falla es el **tren a Rancagua** (el 19:40 deja 9 % abajo incluso con ×0,8); la boletería
+**Límite del tren en pax/min** (interpolando dónde el % abajo cruza 1 %; demanda actual 25,0 pax/min de media y
+32,3 en el peak): Base **×0,62 = 15,5 pax/min (20,0 peak), 62 % de la actual**; E3 ×1,09 (27,3); E4 ×1,10 (27,5);
+E6a ×1,39 (34,8); E6b ×1,38 (34,6). Cero pasajeros abajo: Base hasta ×0,5; E3 y E4 hasta ×0,9; E6 hasta ×1,2.
+
+Resultado: lo primero que falla es el **tren a Rancagua** (el 19:40 ya recibe 715 pasajeros con ×0,6); la boletería
 llega a Wq 13 min con ×1,1; torniquetes (ρ peak 0,29 R y 0,70 N con ×2,0) y trenes Nos no fallan en la grilla.
 La expectativa de la v2 (boletería primero) no se cumplió: el itinerario es el cuello de botella principal.
 Las pruebas 2–4 de la v2 (barrido de f, ventana corta, torniquetes Nos) quedan como sensibilidad opcional.
@@ -407,6 +417,15 @@ Escenarios finales (prompt #4; reemplazan la lista M1–M6 de la v2):
 | E3 | **Salida a las 19:20** (tren simple, 717) | Hueco de 40 min en el peak y capacidad del 19:40 | 2 viajes × 82 km × costo por tren-km |
 | E4 | E1 + E3 | Boletería + itinerario | Suma |
 | E5 | E2 + E3 | Boletería + itinerario, sin personal extra | Suma |
+| E6a | E4 + **unidad doble** (1.434 pax, 12 puertas) en 18:00, 19:20 y 20:15 | Trenes sobre capacidad con ×1,2 | 3 × 2 viajes × 82 km × 80 % del tren-km = $3,54 M/día sobre E4 |
+| E6b | E4 + **salidas simples** 17:45, 19:10 y 20:00 | Trenes sobre capacidad con ×1,2 y frecuencia | 3 × 2 viajes × 82 km × tren-km = $4,43 M/día sobre E4 |
+
+**E6 (prompt #5)** busca que con ×1,2 ningún tren quede sobre capacidad. Variantes probadas sobre E4 con ×1,2
+(30 réplicas): dobles en 19:20 y 20:15 → el 18:00 sigue sobre 717 (≈ 743, 93 % de las réplicas, 27 abajo);
+dobles en 18:00, 19:20 y 20:15 (**E6a**) → 0 abajo; dobles en 18:00 y 19:20 + salida 20:00 → 0 abajo, pero más caro
+que E6a; salidas 17:45, 19:10 y 20:00 (**E6b**) → 0 abajo y tiempo total 8,3 min; dobles en 18:00, 19:20, 19:40 y
+20:15 → 0 abajo, sobra. Resultado económico con ×1,2: E6a y E6b quedan ≈ $3,25 M/día sobre E4 en costo total (el
+tiempo ahorrado no paga la capacidad): E6 es una decisión de nivel de servicio para cuando la demanda pase de ×1,1.
 
 Cada escenario se corre con demanda **×1,0 y ×1,2**. Justificación del ×1,2: 29.070 (jul-2025) → 30.670
 (abr-2026) = +5,5 % en 9 meses ≈ **+7,4 % anual**; a ese ritmo la demanda sube 20 % en ~2,5 años.
@@ -466,10 +485,14 @@ transferencias del Estado; aquí se evalúa el **margen operativo del servicio**
 - E2: comisión 1,5 % sobre los viajes con tarjeta bancaria (10 % → 25 % de 30.000 pax) ≈ $149.000/día extra + campaña
   $10 M / 250 días = $40.000/día.
 - E3: 2 × 82 km × $9.000 ≈ $1,48 M/día (el viaje de 19:20 y su regreso). Sin demanda nueva (supuesto conservador).
+- E6a: unidad acoplada en 3 salidas × 2 viajes × 82 km × 80 % × $9.000 ≈ $3,54 M/día sobre E4 [S: no hace falta otro
+  maquinista; hay unidades de reserva y el andén admite trenes dobles].
+- E6b: 3 salidas × 2 viajes × 82 km × $9.000 ≈ $4,43 M/día sobre E4.
 
 Resultado (`src/economia.py`, millones de $ por día, demanda actual): ingresos 66,15; operación base 45,03; **margen
 base 21,1 (31,9 %)**. Δ costo total vs base: E1 −0,03 · E2 +0,02 · E3 −0,56 · **E4 −0,59** · E5 −0,45. Con ×1,2: E4 −2,31.
-Punto de equilibrio del costo por tren-km: $13.600 (base) y $13.100 (E3/E4).
+E6a +2,94 · E6b +3,09; con ×1,2: E6a +0,95 · E6b +0,94 (≈ $3,25 M/día sobre E4).
+Punto de equilibrio del costo por tren-km: $13.600 (base), $13.100 (E3/E4), $12.100 (E6a) y $11.900 (E6b).
 
 ### 8.5 Costo total por escenario
 
@@ -535,5 +558,6 @@ qué la ventana es aleatoria?, ¿por qué no M/M/s?, ¿cuántas réplicas y por 
 | 4 | ✅ Calibración de f (4,0 %), caso base con 30 réplicas |
 | 5 | ✅ Pruebas de carga, comparación con fórmulas, escenarios ×1,0 y ×1,2, economía |
 | 6 | ✅ Gráficos, comando único, README |
+| 6b | ✅ Límite del tren en pax/min (×0,5–×0,8), escenario E6, revisión de idioma |
 | 7 | Presentación UTEM (sección 11) y ensayo |
 | 8 | Opcional: datos de terreno de la sección 9 para afinar supuestos |

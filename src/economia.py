@@ -3,7 +3,8 @@
 Por escenario (y con demanda ×1,0 y ×1,2):
   Ingresos       = pasajeros del día × tarifa efectiva ($2.205, parametros.tarifa_efectiva_rancagua()).
                    Las mejoras no generan demanda nueva (supuesto conservador): el ingreso no cambia.
-  Costo trenes   = viajes del día × 82 km × costo por tren-km (E3 suma 2 viajes: 19:20 y su regreso).
+  Costo trenes   = viajes del día × 82 km × costo por tren-km. Cada salida extra suma 2 viajes (ida y
+                   regreso); cada salida con unidad doble suma 2 viajes de la unidad acoplada al 80 %.
   Personal       = boleteros + resto del personal de estaciones (+ 2 boleteros media jornada en E1).
   Equipos        = (torniquetes + puestos de boletería) × (amortización + mantención) / 365.
   Comisión       = pasajeros que pagan con tarjeta bancaria × tarifa × 1,5 % (+ campaña prorrateada en E2).
@@ -42,22 +43,25 @@ def leer_resumen():
 def costos_operacion(escenario, multiplicador, costo_tren_km=P.COSTO_TREN_KM):
     """Desglose del costo diario de operación ($/día) de un escenario."""
     pax_dia = P.PAX_DIA_RANCAGUA * multiplicador
-    viajes = P.VIAJES_DIA + (P.VIAJES_EXTRA_E3 if escenario in ("E3", "E4", "E5") else 0)
-    trenes = viajes * P.KM_ALAMEDA_RANCAGUA * costo_tren_km
+    cambios = E.CAMBIOS[escenario]
+    viajes = P.VIAJES_DIA + P.VIAJES_POR_SALIDA * len(cambios.get("salidas", []))
+    viajes_acoplados = P.VIAJES_POR_SALIDA * len(cambios.get("dobles", []))
+    trenes = (viajes + P.FACTOR_UNIDAD_ACOPLADA * viajes_acoplados) * P.KM_ALAMEDA_RANCAGUA * costo_tren_km
 
     boleteros = P.PUESTOS_BOLETERIA * P.TURNOS_BOLETERIA * P.COSTO_BOLETERO_MES / P.DIAS_MES
     extra_e1 = (P.BOLETEROS_EXTRA_E1 * P.JORNADA_EXTRA_E1 * P.COSTO_BOLETERO_MES / P.DIAS_MES
-                if escenario in ("E1", "E4") else 0.0)
+                if cambios.get("boleterias") else 0.0)
     otros = P.OTRO_PERSONAL * P.COSTO_OTRO_PERSONAL_MES / P.DIAS_MES
     equipos = ((P.N_TORNIQUETES_LINEA * P.COSTO_TORNIQUETE + P.PUESTOS_BOLETERIA * P.COSTO_PUESTO_BOLETERIA)
                * (1 / P.VIDA_UTIL_EQUIPOS + P.MANTENCION_EQUIPOS) / P.DIAS_ANIO)
-    bancaria = P.FRACCION_BANCARIA_E2 if escenario in ("E2", "E5") else P.FRACCION_BANCARIA
+    bancaria = P.FRACCION_BANCARIA_E2 if cambios.get("bancaria") else P.FRACCION_BANCARIA
     comision = pax_dia * bancaria * TARIFA * P.COMISION_BANCARIA
-    campana = P.COSTO_CAMPANA_E2 / P.DIAS_HABILES_ANIO if escenario in ("E2", "E5") else 0.0
+    campana = P.COSTO_CAMPANA_E2 / P.DIAS_HABILES_ANIO if cambios.get("bancaria") else 0.0
     partes = {"costo_trenes": trenes, "costo_boleteros": boleteros + extra_e1, "costo_otro_personal": otros,
               "costo_equipos": equipos, "costo_comision_bancaria": comision + campana}
     partes["costo_operacion"] = sum(partes.values())
-    partes["tren_km"] = viajes * P.KM_ALAMEDA_RANCAGUA
+    partes["tren_km"] = (viajes + viajes_acoplados) * P.KM_ALAMEDA_RANCAGUA
+    partes["tren_km_equivalente"] = (viajes + P.FACTOR_UNIDAD_ACOPLADA * viajes_acoplados) * P.KM_ALAMEDA_RANCAGUA
     return partes
 
 
@@ -71,11 +75,11 @@ def evaluar(filas_sim):
         filas.append({"escenario": e, "descripcion": E.DESCRIPCION[e], "multiplicador": m,
                       "pax_dia": P.PAX_DIA_RANCAGUA * m, "ingresos": ingresos, **c,
                       "margen": ingresos - c["costo_operacion"],
-                      "margen_pct": 100 * (ingresos - c["costo_operacion"]) / ingresos,
+                      "margen_porc": 100 * (ingresos - c["costo_operacion"]) / ingresos,
                       "horas_pasajero_punta": s["R_horas_pasajero"], "costo_espera": espera,
                       "costo_total": c["costo_operacion"] + espera,
                       "tiempo_total_medio_min": s["R_total_medio"], "quedan_abajo": s["R_quedan_abajo"],
-                      "Wq_boleteria": s["bol_Wq"]})
+                      "Wq_boleteria": s["bol_Wq"], "trenes_sobre_capacidad": s.get("R_trenes_sobre_capacidad", 0)})
     # Diferencias contra el caso base con la misma demanda.
     for fila in filas:
         base = next(x for x in filas if x["escenario"] == "Base" and x["multiplicador"] == fila["multiplicador"])
@@ -90,7 +94,7 @@ def sensibilidad():
     for e in E.ESCENARIOS:
         ingresos = P.PAX_DIA_RANCAGUA * TARIFA
         fijo = costos_operacion(e, 1.0, 0)["costo_operacion"]            # todo menos los trenes
-        tren_km = costos_operacion(e, 1.0)["tren_km"]
+        tren_km = costos_operacion(e, 1.0)["tren_km_equivalente"]
         fila = {"escenario": e, "equilibrio_costo_tren_km": (ingresos - fijo) / tren_km}
         for c in GRILLA_TREN_KM:
             fila[f"margen_{c}"] = ingresos - costos_operacion(e, 1.0, c)["costo_operacion"]
@@ -120,7 +124,7 @@ def main():
           f"{'Total':>8} {'ΔOper':>7} {'ΔEspera':>8} {'ΔTotal':>7}   (millones de $ por día)")
     for f in filas:
         print(f"{f['escenario']:5} {f['multiplicador']:4.1f} {mm(f['ingresos'])} {mm(f['costo_operacion'])} "
-              f"{mm(f['margen'])} {f['margen_pct']:6.1f} {mm(f['costo_espera'])} {mm(f['costo_total'])} "
+              f"{mm(f['margen'])} {f['margen_porc']:6.1f} {mm(f['costo_espera'])} {mm(f['costo_total'])} "
               f"{mm(f['delta_costo_operacion'])} {mm(f['delta_costo_espera'])} {mm(f['delta_costo_total'])}")
     print("\nPunto de equilibrio (margen = 0) en $/tren-km:",
           ", ".join(f"{x['escenario']} {x['equilibrio_costo_tren_km']:,.0f}" for x in sens))

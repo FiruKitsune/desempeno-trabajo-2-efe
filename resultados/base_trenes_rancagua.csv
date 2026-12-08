@@ -1,4 +1,4 @@
-servicio,salida,capacidad,demanda,demanda_ic95,suben,suben_ic95,exceso,exceso_ic95,ventana_min,ventana_min_ic95,demanda_max,pct_replicas_sobre_capacidad,ocupacion_pct
+servicio,salida,capacidad,demanda,demanda_ic95,suben,suben_ic95,exceso,exceso_ic95,ventana_min,ventana_min_ic95,demanda_max,porc_replicas_sobre_capacidad,ocupacion_porc
 Rancagua,17:05,717,79.4,3.6826,79.4,3.6826,0.0,0.0,9.6289,1.7246,97,0.0,11.0739
 Rancagua,17:30,717,405.5,7.0968,405.5,7.0968,0.0,0.0,11.3202,1.5255,458,0.0,56.5551
 Rancagua,18:00,717,619.2667,9.0339,619.2667,9.0339,0.0,0.0,11.856,1.9405,683,0.0,86.3691

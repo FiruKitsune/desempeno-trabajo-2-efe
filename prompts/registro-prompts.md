@@ -18,6 +18,7 @@ instrucciones que hace avanzar el trabajo). Las consultas cortas o de coordinaci
 | 2 | 2026-12-08 | Rediseño del modelo | PLAN.md v2: se suma el tren a Rancagua, datos observados, demanda, calibración y economía de día completo |
 | 3 | 2026-12-08 | Implementación y caso base | Código CIW (parámetros, modelo, simulación), validación M/M/3, calibración de la boletería (f = 4,0 %) y caso base con 30 réplicas |
 | 4 | 2026-12-08 | Pruebas de carga, mejoras y economía | Límites de carga, M/M/2 vs simulación, escenarios E1–E5 (×1,0 y ×1,2), economía, gráficos UTEM, comando único y README; recomienda E4 |
+| 5 | 2026-12-08 | Ajustes finales | Límite del tren en pax/min (prueba de carga desde ×0,5), escenario E6 (unidad doble o salidas extra) con su economía, revisión de idioma; recomienda E4 hoy y E6a al crecer la demanda |
 
 ---
 
@@ -127,7 +128,7 @@ los torniquetes cerca de λ≈65.
 2. Buscó en la web datos públicos de apoyo: capacidad del tren Nos (512 pax, Alstom 2025), capacidad de los trenes
    nuevos a Rancagua (717 pax), cantidad de torniquetes del Nos (no hay cifra pública → supuesto declarado de 6) y el
    valor social del tiempo del MDSF (no apareció la cifra 2025 → queda “por verificar”).
-3. Hizo las cuentas fuera del repositorio (script de borrador, no es código del trabajo): λ de cada servicio desde
+3. Hizo las cuentas fuera del repositorio (programa auxiliar de borrador, no es código del trabajo): λ de cada servicio desde
    las cifras públicas, perfil por bloques, pasajeros por tren, aproximación M/G/2 para el valor inicial de la
    fracción que pasa por boletería, tarifa efectiva, ingresos, costos y crecimiento anual de la demanda.
 4. Reescribió `PLAN.md` como versión 2: tabla de cambios con su justificación, tabla de origen de cada dato con
@@ -364,3 +365,77 @@ los torniquetes cerca de λ≈65.
 `src/comparacion_formulas.py`, `src/economia.py`, `src/graficos.py`, `src/ejecutar_todo.py`, `resultados/*.csv`,
 `resultados/*.png`, `resultados/ejecucion.txt`, `README.md`, `PLAN.md`, `requirements.txt`,
 `prompts/registro-prompts.md`.
+
+---
+
+## 5 · 2026-12-08 · Ajustes finales: límite del tren, escenario E6 e idioma
+
+**Prompt:**
+> Ajustes finales. Todo en español.
+>
+> 1. Límite del tren: extiende la prueba de carga hacia abajo (×0,5 a ×0,8) para encontrar con qué demanda el itinerario actual a Rancagua deja de dejar pasajeros abajo. Informa ese límite en pax/min y como porcentaje de la demanda actual. Haz lo mismo para E3 y E4.
+> 2. Escenario E6 = E4 + más capacidad en el peak: evalúa con demanda ×1,2 qué hace falta para que ningún tren quede sobre capacidad. Por ejemplo, unidad doble (2 × 717) en las salidas de 18:00, 19:20 y 20:15, o una salida adicional. Incluye su costo en la economía y compáralo con E4.
+> 3. Idioma: revisa que README.md, prompts/registro-prompts.md, PLAN.md, los gráficos y los CSV estén completamente en español, y corrige lo que haya quedado en inglés.
+> 4. Vuelve a correr `ejecutar_todo.py`, actualiza el README con los nuevos números y la recomendación final, registra el prompt y commitea sin push.
+>
+> Muéstrame el resumen final en español.
+
+**Qué hizo el agente:**
+- `pruebas_carga.py`: grilla extendida a ×0,5–×2,0 (16 puntos × 8 escenarios × 10 réplicas = 1.280 réplicas).
+  Nueva tabla `carga_limite_trenes.csv`: límite del tren a Rancagua interpolado donde el % que queda abajo cruza
+  el 1 %, expresado como múltiplo, % de la demanda actual, λ media y λ peak en pax/min, y el mayor m con cero
+  pasajeros abajo. Se calcula para Base, E3, E4, E6a y E6b.
+- `modelo.py`: cada tren a Rancagua lleva su propia capacidad y cantidad de puertas; `schedule_andenes` usa las
+  puertas del tren que está abierto. Permite trenes con unidad doble (1.434 pax, 12 puertas) sin cambiar los sorteos
+  de los demás trenes (números aleatorios comunes).
+- `escenarios.py`: los escenarios pasan a una tabla `CAMBIOS` (boleterías, bancaria, salidas extra, dobles) y se
+  agregan **E6a** (E4 + unidad doble en 18:00, 19:20 y 20:15) y **E6b** (E4 + salidas 17:45, 19:10 y 20:00). El
+  resumen cuenta los trenes con demanda media sobre la capacidad y cuáles son.
+- Antes de fijar E6 se probaron cinco variantes sobre E4 con ×1,2 y 30 réplicas (programa auxiliar fuera del
+  repositorio): dobles en 19:20 y 20:15 (no alcanza: el 18:00 queda sobre 717 en el 93 % de las réplicas), dobles en
+  18:00, 19:20 y 20:15, dobles en 18:00 y 19:20 + salida 20:00, tres salidas extra, y cuatro dobles.
+- `economia.py`: el costo de trenes se calcula desde la tabla de cambios: cada salida extra suma 2 viajes y cada
+  salida doble suma 2 viajes de la unidad acoplada al 80 % del costo por tren-km [S].
+- `parametros.py`: `DOBLES_E6A`, `SALIDAS_EXTRA_E6B`, `FACTOR_UNIDAD_ACOPLADA = 0,8`, `VIAJES_POR_SALIDA = 2`,
+  con su justificación.
+- `graficos.py`: E6a/E6b en los gráficos 05, 07 y 08; sensibilidad con Base, E4, E6a y E6b.
+- Idioma: los CSV escriben `sí`/`no` en vez de `True`/`False`, `infinito` en vez de `inf` y vacío en vez de `nan`;
+  las columnas `pct_…` pasan a `porc_…` (`R_porc_abajo`, `margen_porc`, `ocupacion_porc`, etc.); en el registro
+  "script de borrador" pasa a "programa auxiliar de borrador". Se mantuvieron los términos técnicos que se usan
+  así en el ramo y en Chile: "peak" (hora peak), "p95", "ic95", "pax", y los nombres de funciones y clases de CIW
+  (`Schedule`, `PoissonIntervals`). Los prompts textuales del usuario no se modificaron.
+- README (secciones 7.3–9), PLAN.md v2.3 y este registro; `ejecutar_todo.py` corrido de nuevo (8,6 min).
+
+**Errores encontrados y corregidos:**
+- El programa auxiliar de exploración de E6 falló en Windows porque `ProcessPoolExecutor` vuelve a importar el
+  programa principal en cada proceso; se agregó el bloque `if __name__ == "__main__":`.
+- Al editar con un programa auxiliar, dos textos con la secuencia de escape de salto de línea quedaron con un salto
+  de línea real dentro de una cadena
+  (`graficos.py` y `pruebas_carga.py`, error de sintaxis). Se detectó revisando la sintaxis de todos los módulos
+  antes de correr y se corrigió.
+- Gráficos: en el 05 la etiqueta "demanda ×1,2" quedaba encima de la barra de E6b (se movió a la izquierda); en
+  el 04 la leyenda del panel de utilización tapaba la curva de la boletería al extender la grilla a ×0,5 (se movió
+  arriba, en una fila).
+
+**Decisiones:**
+- El límite del tren se interpola entre puntos de la grilla porque el paso de 0,1 es grueso para dar pax/min.
+- E6 se presenta en dos variantes porque el usuario propuso ambas (unidad doble o salida adicional) y tienen el
+  mismo costo total con ×1,2 pero distinto efecto: E6b baja el tiempo a 8,3 min, E6a cuesta menos de operar y no
+  requiere surcos nuevos. Se recomienda E6a como paso de crecimiento y E6b si hay capacidad de vía.
+- La unidad acoplada se cobra al 80 % del tren-km (no requiere otro maquinista) [S]; no se cobra material rodante
+  nuevo (se supone reserva disponible) [S].
+
+**Resultados:**
+- **Límite del itinerario actual a Rancagua:** ×0,62 = **15,5 pax/min de media (20,0 en el peak), 62 % de la
+  demanda actual**; cero pasajeros abajo solo con ×0,5. E3: ×1,09 (27,3 pax/min, 109 %). E4: ×1,10 (27,5 pax/min,
+  110 %). E6a: ×1,39 (34,8). E6b: ×1,38 (34,6).
+- **E6 con ×1,2:** 0 pasajeros abajo y ningún tren sobre capacidad en las 30 réplicas (E4 deja ≈ 270 abajo).
+  Tiempo total medio Rancagua: E4 12,7 · E6a 11,6 · E6b 8,3 min.
+- **Economía con ×1,2 (M$/día):** costo total E4 49,99 · E6a 53,25 · E6b 53,24. E6 cuesta ≈ $3,25 M/día más que E4
+  (≈ $12.000 por pasajero que deja de quedar abajo); margen E4 41,3 % · E6a 36,9 % · E6b 35,8 %.
+- **Recomendación final:** E4 hoy (menor costo total con ×1,0 y ×1,2); cuando la demanda pase de ×1,1, agregar
+  capacidad con E6a (o E6b si hay surcos y maquinistas) como decisión de nivel de servicio.
+
+**Archivos:** `src/modelo.py`, `src/parametros.py`, `src/simulacion.py`, `src/escenarios.py`,
+`src/pruebas_carga.py`, `src/economia.py`, `src/graficos.py`, `resultados/*.csv`, `resultados/*.png`,
+`resultados/ejecucion.txt`, `README.md`, `PLAN.md`, `prompts/registro-prompts.md`.
