@@ -16,6 +16,7 @@ instrucciones que hace avanzar el trabajo). Las consultas cortas o de coordinaci
 |---|---|---|---|
 | 1 | 2026-12-01 | Planificación | Plan del trabajo y prototipo CIW |
 | 2 | 2026-12-08 | Rediseño del modelo | PLAN.md v2: se suma el tren a Rancagua, datos observados, demanda, calibración y economía de día completo |
+| 3 | 2026-12-08 | Implementación y caso base | Código CIW (parámetros, modelo, simulación), validación M/M/3, calibración de la boletería (f = 4,0 %) y caso base con 30 réplicas |
 
 ---
 
@@ -152,3 +153,110 @@ los torniquetes cerca de λ≈65.
 - Sin código y sin push, como pidió el prompt.
 
 **Archivos:** `PLAN.md`, `prompts/registro-prompts.md`.
+
+---
+
+## 3 · 2026-12-08 · Implementación de la simulación y caso base
+
+**Prompt:**
+> Implementa el código de la simulación según PLAN.md (v2). Usa CIW 3.2.7.
+>
+> Respuestas del integrante a la sección 9 del plan (observado):
+>
+> Tren a Rancagua: es una sola unidad grande de 3 coches, o sea un tren simple. Usar la capacidad de 717 pasajeros (fuente Radio Agricultura, ya citada). El Tren Nos corre con dos unidades chicas acopladas (doble).
+> Vías: en Alameda el servicio a Rancagua usa 2 vías, a veces 3. Por eso puede haber dos trenes con las puertas abiertas al mismo tiempo; se mantiene la regla de que el pasajero sube al que sale primero.
+> Andén:
+> El pasajero valida la tarjeta en el torniquete al entrar (el cobro final por distancia se hace al validar en la estación de destino) y espera dentro del andén. Las llegadas a los torniquetes no van en ráfagas.
+> Cuando el tren llega, primero baja la gente que viene de Rancagua y el tren se ventila unos minutos; recién después se puede subir, hasta la hora de salida.
+> Incluir ese tiempo de descenso y ventilación dentro de la ventana de puertas abiertas (por ejemplo, restar 2 a 4 min a la ventana).
+> Tarifas generales desde Estación Central (app EFE), horario alto / bajo:
+>
+> | Destino | Alta | Baja | Tiempo |
+> |---|---|---|---|
+> | San Bernardo | $1.360 | $1.230 | 13 min |
+> | Buin Zoo | $2.040 | $1.900 | 24 min |
+> | Buin | $2.040 | $1.900 | 27 min |
+> | Linderos | $2.040 | $1.900 | 32 min |
+> | Paine | $2.040 | $1.900 | 37 min |
+> | Hospital | $2.040 | $1.900 | 43 min |
+> | San Francisco de Mostazal | $3.300 | $2.920 | 54 min |
+> | Graneros | $3.300 | $2.920 | 61 min |
+> | Rancagua | $3.300 | $2.920 | 70 min |
+>
+> Hay tres tramos de precio: hasta San Bernardo, de Buin Zoo a Hospital, y de Mostazal a Rancagua. Usarlos para recalcular la tarifa efectiva promedio en lugar de las tarifas estimadas, y actualizar PLAN.md.
+>
+> Valor social del tiempo: mantener el supuesto actual, marcado como [S]. La fuente a citar es MDSF, Precios Sociales 2025, Tabla 2.1.
+>
+> Qué programar (en src/, todo comentado en español):
+>
+> parametros.py: todos los parámetros en un solo lugar, cada uno con su etiqueta de origen ([P], [A], [O], [S], [C]) y su justificación.
+> modelo.py: la red CIW del plan, con 5 nodos, las clases de pasajero, llegadas PoissonIntervals, servicio triangular y el ciw.Schedule de los trenes a Rancagua generado por réplica.
+> simulacion.py: corre N réplicas con semillas fijas y calcula, por estación y por clase de pasajero:
+> λ efectiva, W, Wq (media y percentil 95), L, Lq y ρ (promedio y hora peak);
+> el tiempo total hasta la salida del tren;
+> pasajeros por tren comparados con la capacidad;
+> intervalos de confianza del 95%.
+> Calibración: ajusta la fracción que pasa por boletería hasta que el Lq de la boletería en la hora peak quede cerca de 10 personas (se observan entre 5 y 20). Deja el valor final en parametros.py y explica cómo se obtuvo.
+> validacion_mm3.py: simula un M/M/3 simple en CIW, compáralo con la fórmula de Erlang C (ρ, Wq, W, Lq, L) y guarda la tabla en resultados/. Sirve para demostrar que el simulador mide bien.
+> Un script que corra el caso base con 30 réplicas y guarde tablas CSV en resultados/.
+>
+> Después de programar: ejecuta la validación y el caso base y muéstrame los resultados en una tabla: dónde está el cuello de botella, el Lq de la boletería, cuántos pasajeros suben a cada tren y si alguno supera la capacidad. Corrige los errores que aparezcan, actualiza requirements.txt y registra este prompt en el registro, incluidos los errores corregidos. Commitea sin hacer push.
+>
+> Todavía no hagas pruebas de carga, mejoras, economía ni gráficos: eso va en el siguiente prompt.
+
+**Qué hizo el agente:**
+1. Creó un entorno virtual (`.venv`, ignorado por git) con CIW 3.2.7 y revisó en el código fuente de CIW las firmas
+   de `PoissonIntervals`, `Schedule` y `create_network`, y cómo funcionan por dentro (cuándo sortea las llegadas,
+   cómo repite el `Schedule`).
+2. Escribió en `src/`:
+   - `parametros.py`: todos los parámetros con etiqueta [P]/[A]/[O]/[S]/[C], las cuentas de demanda, las tarifas
+     por tramo y `config_base()` para que los escenarios del próximo prompt modifiquen una copia.
+   - `modelo.py`: ventanas de puertas por réplica (2 vías, descenso y ventilación, ventana mínima de 1 min),
+     `ciw.Schedule` no cíclico de los andenes y la red de 5 nodos y 4 clases (Recarga, TarjetaEFE, Bancaria, Nos).
+   - `simulacion.py`: réplicas con semillas fijas, λ efectiva, W, Wq (media y p95), L, Lq y ρ (ventana y hora
+     peak) por estación y por clase, asignación de pasajeros a trenes con capacidad, tiempo total hasta la salida
+     del tren, IC 95 % con t de Student y guardado de CSV.
+   - `validacion_mm3.py`, `calibrar.py` y `caso_base.py`.
+3. Corrió la validación, la calibración y el caso base; actualizó `PLAN.md` (v2.1: datos confirmados, tarifas por
+   tramo, regla de subida, calibración, validación y resultados del caso base) y `requirements.txt`.
+
+**Errores encontrados y corregidos:**
+- **CIW 3.2.7 + Python 3.15:** `ciw.Simulation` falla con `TypeError: cannot pickle 'itertools.cycle' object`. CIW
+  copia (`deepcopy`) las distribuciones de llegada y `PoissonIntervals` guarda su secuencia en un `itertools.cycle`,
+  que desde Python 3.14 no se puede copiar. Solución: subclase `PoissonIntervalsCopiable` que muestrea igual y
+  recorre la secuencia con un índice. Solo había Python 3.15 instalado, así que se corrigió en el código en vez de
+  cambiar de versión.
+- **`PoissonIntervals` sortea las llegadas al construirse:** la red se arma después de `ciw.seed()` en cada réplica;
+  si no, todas las réplicas tendrían las mismas llegadas.
+- **Números aleatorios comunes:** las ventanas de puertas se sortean con un generador por tren (semilla de la
+  réplica + hora de salida). Con un solo generador, agregar la salida de 19:20 en un escenario cambiaría los
+  sorteos de todos los trenes siguientes y la comparación tendría ruido.
+- **107 pasajeros “sin tren” y trenes con cargas imposibles (hasta 1.541 en el de 20:35):** la primera versión
+  asignaba cada pasajero al tren según la hora en que CIW registraba su subida, y el `Schedule` abría las puertas
+  de todos los trenes abiertos. Cuando un tren llegaba muy atrasado (ventana de ~2,6 min), las 6 puertas solo
+  alcanzaban a subir ~520 personas; el resto “subía” al tren de la otra vía, que sale después, y en cascada se
+  llenaba hasta el de 21:20. Corrección: (a) el `Schedule` del andén abre solo las puertas del **próximo tren en
+  salir** (si hay dos abiertos se sube al que sale primero; si solo está abierto el que sale después, se espera al
+  que sale antes), y (b) la asignación a trenes usa la **hora de entrada al andén**: el pasajero toma el primer tren
+  que sale después de que entra y tiene espacio (en la realidad el tren espera a que suba la gente del andén).
+  Después de la corrección: 0 pasajeros sin tren y la carga del 19:40 coincide con la cuenta del plan (~1.200).
+- La calibración se volvió a correr con el modelo corregido para que el CSV sea reproducible.
+
+**Decisiones:**
+- Se incluye la salida de 21:20 [A] y se simula hasta las 22:00 para que los que no caben en el de 20:35 tengan tren.
+- Puertas: 6 en el tren a Rancagua y 8 en el Nos doble [S] (2 por lado y coche). Primera salida del Nos 17:03 [S].
+- Tarifa efectiva Rancagua con las tarifas generales por tramo de la app: **$2.205** (antes $2.185 con tarifas
+  estimadas). Adulto mayor de los tramos 1 y 2 sin dato: proporcional a la general [C].
+- Valor del tiempo ~$3.000/h marcado [S], fuente a citar MDSF, Precios Sociales 2025, Tabla 2.1.
+
+**Resultados:**
+- Validación M/M/3 (λ = 1,5; μ = 0,6; s = 3): ρ, Wq, W, Lq, L y P(esperar) con error ≤ 1 % y todos dentro del IC 95 %.
+- Calibración: f = 4,0 % deja el Lq de la boletería en la hora peak en 9,6 ± 1,8 (87 % de las réplicas entre 5 y 20).
+  El valor inicial del plan (3 %, fórmula M/G/2) subestimaba porque la fila del peak no llega a régimen.
+- Caso base (30 réplicas): la **boletería** es el cuello de botella de quien recarga (ρ peak 0,98, Wq 7,2 min, p95
+  16 min, Lq peak 9,6); los torniquetes tienen holgura (ρ ≤ 0,35). El tren de **19:40** recibe ~1.205 pasajeros
+  para una capacidad de 717 y deja ~488 abajo en el 100 % de las réplicas; el de 20:15 se llena. Tiempo total hasta
+  la salida: 30,6 min si recarga, 20,5 si no, 3,0 en el Nos. Ningún tren Nos supera su capacidad.
+
+**Archivos:** `src/parametros.py`, `src/modelo.py`, `src/simulacion.py`, `src/validacion_mm3.py`, `src/calibrar.py`,
+`src/caso_base.py`, `resultados/*.csv`, `requirements.txt`, `PLAN.md`, `prompts/registro-prompts.md`.

@@ -5,6 +5,10 @@ Fechas: el enunciado fijaba entrega el jue 3-dic-2026; hoy es 8-dic → **confir
 
 > Versión 2 del plan (prompt #2, 8-dic-2026). Reemplaza el diseño de la versión 1 (tótems → torniquetes → andén,
 > solo Tren Nos, λ = 45 pax/min). En la sección 0 está qué cambió y por qué.
+>
+> **v2.1 (prompt #3):** el integrante respondió la sección 9 (tren a Rancagua simple de 717; Nos doble; 2 vías con
+> ventanas que se pueden traslapar; descenso y ventilación antes de subir; se espera dentro del andén; tarifas generales
+> por tramo). Se programó la simulación, se calibró la boletería (f = 4,0 %) y se corrió el caso base (sección 5.6).
 
 ---
 
@@ -63,13 +67,16 @@ Etiquetas usadas en todo el plan:
 | Demanda Rancagua jul-2025 | 29.070 pax/día | [P] | Registrar el enlace de la nota de prensa |
 | Pasajeros EFE Central, 1er sem. 2025 | 14,47 M | [P] | [CNN Chile](https://www.cnnchile.com/pais/efe-record-transporto-mas-32-millones-pasajeros-primer-semestre-2025/) |
 | Frecuencia Tren Nos en punta | cada 6 min | [P] | efe.cl (fuente EFE) |
-| Capacidad tren Nos (X'Trapolis Modular, 2 coches) | 512 pax | [P] | [Alstom, jul-2025](https://www.alstom.com/es/press-releases-news/2025/7/alstom-y-efe-firman-contrato-para-mantener-la-alta-confiabilidad-del-servicio-santiago-nos) |
-| Capacidad tren Rancagua (flota nueva) | 717 pax por unidad | [P] | [Radio Agricultura](https://www.radioagricultura.cl/noticias/nacional/ministerio-de-transportes-y-efe-presentaron-los-nuevos-trenes-del-servicio-rancagua_20211215/); flota mixta (los X'Trapolis antiguos son de 376) → confirmar composición en punta [O] |
+| Capacidad tren Nos (X'Trapolis Modular, 2 coches) | 512 pax por unidad → **1.024** (doble) | [P] + [O] | [Alstom, jul-2025](https://www.alstom.com/es/press-releases-news/2025/7/alstom-y-efe-firman-contrato-para-mantener-la-alta-confiabilidad-del-servicio-santiago-nos); el Nos corre con dos unidades acopladas [O] |
+| Capacidad tren Rancagua | **717** pax, tren simple de 3 coches | [P] + [O] | [Radio Agricultura](https://www.radioagricultura.cl/noticias/nacional/ministerio-de-transportes-y-efe-presentaron-los-nuevos-trenes-del-servicio-rancagua_20211215/); corre como una sola unidad [O] |
+| Vías del servicio Rancagua en Alameda | 2 (a veces 3) | [O] | Puede haber dos trenes abiertos a la vez |
+| Descenso y ventilación antes de subir | 2–4 min | [O] | Se resta de la ventana de puertas |
+| Se espera dentro del andén; llegadas a torniquetes sin ráfagas | — | [O] | Valida el diseño torniquetes → andén |
 | Distancia Alameda–Rancagua | ~82 km | [P] | |
 | Salidas a Rancagua y tramo horario | 17:05 … 20:35 (sección 4.7) | [A] | |
 | Llegadas desde Rancagua 18:00–20:50 | 5 trenes | [A] | |
 | Itinerario del día completo | 28 salidas por sentido | [A] | |
-| Tarifas Rancagua (general, estudiante, adulto mayor, tramos) | sección 8.1 | [A] | |
+| Tarifas Rancagua (general por tramo alta/baja, estudiante, adulto mayor) | sección 8.1 | [A] | Generales desde Estación Central, consultadas por el integrante |
 | Tarifa Nos punta bip! / estudiante | $895 / $260 | [A] | efe.cl / app |
 | Accesos, torniquetes y tarjetas separados Nos / Rancagua | — | [O] | |
 | Medios de pago Rancagua (tarjeta propia, especiales, bancaria desde may-2026) | — | [O] | |
@@ -77,7 +84,7 @@ Etiquetas usadas en todo el plan:
 | Fila de boletería en la tarde | 5–20 personas; mañana casi nada | [O] | Se usa como meta de calibración |
 | Tiempo de recarga | < 5 min; efectivo más rápido que tarjeta | [O] | → Triangular(0,5; 1; 4) min |
 | Torniquetes Rancagua | ~10 | [O] | aproximado |
-| Ventana de puertas abiertas Rancagua | 15–20 min normal; a veces casi a la hora | [O] | → Triangular(2; 15; 25) min |
+| Ventana de puertas abiertas Rancagua | 15–20 min normal; a veces casi a la hora | [O] | → tren en el andén Triangular(2; 15; 25) min antes de salir, menos 2–4 min de descenso y ventilación |
 | Puertas Nos abiertas antes de salir | ~2 min | [O]/[S] | |
 | Torniquetes Nos | 6 | [S] | No se encontró cifra pública; **contar en terreno** |
 | Tiempo de validación | Triangular de 1–7 s | [S] | Idealmente cronometrar 20–30 pasadas [O] |
@@ -85,10 +92,11 @@ Etiquetas usadas en todo el plan:
 | Reparto de demanda (sentido, estación, horario) | sección 4.2 | [S] | Se sensibiliza |
 | Mezcla por tipo de pasajero y destino | sección 8.1 | [S] | Se sensibiliza |
 | Costo por tren-km, sueldos, equipos | sección 8.3 | [S] | Se muestra el punto de equilibrio |
-| Valor del tiempo | ~$3.000/h | [P] por verificar | Informe de Precios Sociales del Ministerio de Desarrollo Social y Familia (no se encontró la cifra 2025 en la búsqueda: buscarla en el informe) |
+| Valor del tiempo | ~$3.000/h | [S] | Supuesto del grupo; fuente a citar: MDSF, *Precios Sociales 2025*, Tabla 2.1 |
+| Puertas por tren | Rancagua 6 · Nos 8 | [S] | 2 puertas por lado y coche |
 | λ por bloque y por servicio | sección 4.2–4.3 | [C] | |
-| Fracción que pasa por boletería *f* | ~3 % | [C] | Calibrada (sección 4.5) |
-| Tarifa efectiva promedio | Rancagua ≈ $2.185; Nos ≈ $768 | [C] | Sección 8.1 |
+| Fracción que pasa por boletería *f* | **4,0 %** | [C] | Calibrada en la simulación (sección 4.5) |
+| Tarifa efectiva promedio | Rancagua ≈ **$2.205**; Nos ≈ $768 | [C] | Sección 8.1 |
 
 ---
 
@@ -109,9 +117,9 @@ NOS (clase N)
 |---|---|---|---|---|
 | 1 | Boletería Rancagua (recarga con persona) | 2 (base), 4 (mejora) | Triangular(0,5; 1; 4) min, media 1,83 min | [O] |
 | 2 | Torniquetes Rancagua | 10 | Tarjeta EFE: Triangular(1; 2; 5) s · bancaria: Triangular(2; 3; 7) s | [O] s, [S] tiempos |
-| 3 | Andén Rancagua → subir al tren | puertas del tren, **solo durante su ventana** | Uniforme(1,2; 2,4) s por pasajero y puerta | [S] |
+| 3 | Andén Rancagua → subir al tren | 6 puertas del **próximo tren**, solo durante su ventana | Uniforme(1,2; 2,4) s por pasajero y puerta | [S] |
 | 4 | Torniquetes Nos | 6 | Triangular(1; 2; 5) s (bip! / pase escolar) | [S] |
-| 5 | Andén Nos → subir al tren | puertas del tren, 2 min antes de cada salida | Uniforme(1,2; 2,4) s | [P] frecuencia, [O] 2 min |
+| 5 | Andén Nos → subir al tren | 8 puertas, 2 min antes de cada salida | Uniforme(1,2; 2,4) s | [P] frecuencia, [O] 2 min |
 
 **Clases de pasajero en CIW:** 0 = Rancagua que recarga · 1 = Rancagua con tarjeta EFE cargada · 2 = Rancagua con
 tarjeta bancaria · 3 = Nos. La clase define por dónde entra y el tiempo de validación en el nodo 2.
@@ -132,7 +140,8 @@ tarjeta bancaria · 3 = Nos. La clase define por dónde entra y el tiempo de val
 
 - Reloj en minutos con t = 0 a las **17:00**. Calentamiento 17:00–17:30 (t = 0–30): se descarta.
 - Llegadas desde t = 0 hasta t = 210 (20:30). Después, tasa 0.
-- Se simula hasta t = 240 (21:00) para que salga el tren de las 20:35 y todos los pasajeros medidos terminen.
+- Se simula hasta t = 300 (22:00) e incluye la salida de 21:20 [A], para que los que no caben en el de 20:35
+  (o llegan tarde a la boletería) tengan tren y todos los pasajeros medidos terminen.
 - Métricas sobre los pasajeros que **llegan entre 17:30 y 20:30**. 30 réplicas, IC 95 %.
 
 ### 4.2 Demanda: cuenta explícita de λ
@@ -173,8 +182,8 @@ Pesos relativos [S] (peak 18:30–19:30, que coincide con lo observado): 17:00 0
 \* calentamiento.
 
 En CIW: `ciw.dists.PoissonIntervals(rates=[...], endpoints=[30, 60, …, 210], max_sample_date=210)`, una por
-clase, con la tasa de la clase = λ del servicio × su fracción (f, g, 1−f−g). Verificar la firma exacta en CIW 3.2.7
-al implementar.
+clase, con la tasa de la clase = λ del servicio × su fracción (f, g, 1−f−g). Se usa una subclase
+(`PoissonIntervalsCopiable`) que muestrea igual pero se puede copiar en Python ≥ 3.14 (ver 5.5).
 
 ### 4.4 Chequeo de capacidad por tren [C]
 
@@ -184,13 +193,14 @@ Pasajeros que llegan entre la salida anterior y la propia (λ_R por bloque):
 |---|---|---|---|---|---|---|---|---|---|
 | Pax | 404 | 623 | 508 | 254 | 485 | 485 | **≈ 1.200** | 704 | 242 |
 
-- Todos caben en una unidad de 717, **salvo el de 19:40**: junta 40 min de peak y necesita **doble unidad (1.434)**.
-  Supuesto base: los trenes de punta salen en doble composición → **confirmar por observación** [O].
-- Con demanda ×1,2 el de 19:40 llega a ≈ 1.440 > 1.434: **se pasa de capacidad** aun en doble. Este es el
-  argumento operativo para la salida de 19:20 (con ella: 19:20 ≈ 646 y 19:40 ≈ 554).
-- Nos: 47,2 pax/min × 6 min ≈ **283 pax por tren** < 512. Sin problema de capacidad en el caso base.
-- En la simulación se cuenta, por réplica, cuántos suben a cada tren y cuántos superan la capacidad
-  (indicador de hacinamiento). CIW no limita la capacidad de un servidor programado: el chequeo es ex post.
+- El integrante confirmó que el tren a Rancagua corre **simple (717)** [O]. Todos caben, **salvo el de 19:40**:
+  junta 40 min de peak (≈ 1.200 pax) y **deja abajo a unos 480 pasajeros**, que toman el de 20:15, que a su
+  vez se llena. La simulación lo confirma (sección 5.6). Es el argumento operativo para la salida de 19:20
+  (con ella: 19:20 ≈ 646 y 19:40 ≈ 554).
+- Nos: 47,2 pax/min × 6 min ≈ **283 pax por tren** < 1.024 (doble unidad [O]). Sin problema de capacidad.
+- CIW no limita la capacidad de un servidor programado. La capacidad se aplica al asignar pasajeros a trenes
+  (`simulacion.asignar_trenes`): el que no cabe se queda en el andén y sube al siguiente tren con espacio, y su
+  tiempo total se cuenta hasta la salida de ese tren.
 
 ### 4.5 Boletería y calibración de la fracción *f*
 
@@ -203,13 +213,21 @@ Pasajeros que llegan entre la salida anterior y la propia (λ_R por bloque):
 | Lq aprox. | 4,5 | 7,0 | 10,4 | 18,2 |
 | f = ρ · 1,09 / 32,3 | 3,0 % | 3,1 % | 3,2 % | 3,3 % |
 
-- **Valor inicial f ≈ 3 %**. En la simulación se barre f entre 2 % y 5 % (paso 0,25 %) y se elige el valor cuyo Lq
-  promedio de la hora peak quede **cerca del centro del rango observado (~10)**. La aproximación es solo un punto de
-  partida: el peak dura 1 h y la fila no llega a régimen estacionario.
-- **Justificación de ~3 %** (≈ 135 recargas en 3 h de 4.500 pasajeros): la mayoría viaja todos los días y recarga
-  por semana o por mes, no en cada viaje; quienes pagan con tarjeta bancaria (desde may-2026) no pasan por la
-  boletería. Con 2 boleteros, ~135 recargas usan ~69 % de su tiempo en promedio y ~90 % en el peak, lo que
-  explica una fila que crece y se vacía, como se observa.
+- Valor inicial con la fórmula: f ≈ 3 %. **Calibración en la simulación** (`src/calibrar.py`, 30 réplicas por
+  punto, mismas semillas):
+
+| f | 3,0 % | 3,25 % | 3,5 % | 3,75 % | **4,0 %** | 4,25 % | 4,5 % |
+|---|---|---|---|---|---|---|---|
+| Lq boletería, hora peak | 2,4 | 3,6 | 4,8 | 7,6 | **9,6** | 13,3 | 16,1 |
+| Réplicas con Lq entre 5 y 20 | 10 % | 23 % | 40 % | 77 % | **87 %** | 83 % | 77 % |
+
+- Interpolando Lq = 10 entre 4,0 % y 4,25 % da 4,03 % → **f = 4,0 %** (en `parametros.py`). La fórmula estacionaria
+  subestimaba porque el peak dura 1 h y la fila no alcanza a llegar a régimen: hace falta más carga para ver la
+  fila observada.
+- **Justificación de 4 %** (≈ 180 recargas en 3 h de 4.500 pasajeros, 1 de cada 25): la mayoría viaja todos los
+  días y recarga por semana o por mes, no en cada viaje; quienes pagan con tarjeta bancaria (desde may-2026) no
+  pasan por la boletería. Con 2 boleteros, la boletería trabaja al 89 % en promedio y al 98 % en el peak: la fila
+  crece y se vacía, como se observa.
 - Limitación declarada: en la realidad la fila crece antes de cada salida (la gente llega pensando en su tren).
   Las llegadas Poisson no reproducen esa sincronía; se calibra al **promedio** observado.
 - Fracción con tarjeta bancaria en el caso base: **g = 10 %** [S] (medio de pago nuevo; observar).
@@ -224,9 +242,8 @@ Pasajeros que llegan entre la salida anterior y la propia (λ_R por bloque):
 | ρ en el peak | ≈ 0,14 | ≈ 0,35 |
 
 Con llegadas continuas los torniquetes no son el cuello de botella; las pruebas de carga buscan su límite.
-**Dato por confirmar [O]:** ¿se puede esperar en el andén de Rancagua con las puertas cerradas o el acceso se
-abre recién cuando el tren está listo? Si es lo segundo, la llegada a los torniquetes viene en ráfagas y la cola
-de torniquetes crece mucho; el modelo se ajustaría (torniquetes también programados).
+**Confirmado [O]:** el pasajero valida al entrar (el cobro por distancia se cierra al validar en destino) y espera
+dentro del andén; las llegadas a los torniquetes no vienen en ráfagas. El diseño torniquetes → andén se mantiene.
 
 ### 4.7 Trenes a Rancagua: itinerario y ventana de puertas
 
@@ -235,49 +252,61 @@ Salidas desde Alameda en la ventana [A]: **17:05** y **17:30** (tarifa baja $2.9
 
 - Solo 5 trenes llegan desde Rancagua en el rango (18:00, 19:15, 19:30, 20:05, 20:50) [A] → varios salen de cocheras;
   la hora de apertura **no se puede deducir del itinerario**.
-- Ventana por tren k [O]: D_k ~ Triangular(2; 15; 25) min, independiente por tren y por réplica.
-- Apertura: `abre_k = max(salida_k − D_k, salida_{k−1})`. La ventana de un tren no empieza antes de que salga el
-  anterior, así que nunca hay dos trenes abiertos a la vez y quien sube siempre lo hace en el próximo en salir (la
-  regla “sube al que sale primero” queda garantizada por construcción).
-- `ciw.Schedule(numbers_of_servers=[0, P, 0, P, …, 0], shift_end_dates=[abre_1, salida_1, abre_2, …, T_fin])`
-  **generado en cada réplica**, con el último turno cerrado hasta más allá de t = 240 para que **no se repita de
-  forma cíclica**. Si `abre_k = salida_{k−1}`, se fusionan los turnos (las fechas deben ser crecientes).
-- P = puertas del tren: 12 [S] (por confirmar [O]). Si una puerta queda sin servidor con alguien subiendo, ese
-  pasajero termina de subir (sin interrupción).
-- **Tiempo total del pasajero** = `salida_k − llegada`, donde k es el tren cuya ventana contiene su hora de
-  embarque. Se calcula en el posproceso a partir de los registros de CIW y del itinerario de la réplica.
+- Por tren k y réplica [O]: el tren queda en el andén D_k ~ Triangular(2; 15; 25) min antes de salir; primero baja
+  la gente y se ventila, Uniforme(2; 4) min; recién ahí abren las puertas para subir. Si llegó tan atrasado que
+  la ventana quedaría vacía, abre igual 1 min antes de salir [S].
+- **2 vías [O]:** `en_andén_k = max(salida_k − D_k, salida_{k−2})` (el tren k ocupa la vía que deja el k−2) y
+  `abre_k = min(en_andén_k + ventilación_k, salida_k − 1)`. Puede haber **dos trenes abiertos a la vez**.
+- **Regla de subida [O] + [S]:** si hay dos abiertos, el pasajero sube al que sale primero [O]. Si solo está
+  abierto el que sale después, espera al que sale antes [S] (es el que lo deja antes en destino). En CIW esto se
+  implementa así: el `Schedule` del andén tiene P puertas solo cuando el **próximo tren en salir** está abierto.
+- `ciw.Schedule(numbers_of_servers, shift_end_dates)` **generado en cada réplica**, con el último turno (0 puertas)
+  cerrado en t = 10⁶ para que **no se repita de forma cíclica**; los tramos iguales consecutivos se fusionan. Cada
+  tren sortea D_k y la ventilación con un generador propio (semilla de la réplica + hora de salida): si un
+  escenario agrega la salida de 19:20, los demás trenes conservan sus sorteos (números aleatorios comunes).
+- P = 6 puertas [S]. Si las puertas se cierran con alguien subiendo, ese pasajero termina de subir.
+- **Asignación a trenes y tiempo total:** cada pasajero toma el primer tren que sale después de su **entrada al
+  andén** y que tiene espacio (717). Se asigna por la entrada al andén y no por la hora de subida que registra
+  CIW porque, si un tren llega muy atrasado, su ventana dura 1–3 min y las 6 puertas no alcanzan a subir a todos:
+  en la realidad el tren espera a que suba la gente del andén. **Tiempo total** = `salida del tren asignado −
+  entrada a la estación`.
 
 ### 4.8 Tren Nos
 
 - Salidas cada 6 min en punta [P]; puertas abiertas 2 min antes de salir [O]. Itinerario regular, sin aleatoriedad.
-- Mismo generador de `ciw.Schedule` (ventanas de 2 min, sin ciclo). Puertas: 12 [S].
+- Mismo generador de `ciw.Schedule` (ventanas de 2 min, sin ciclo). Primera salida 17:03 [S] (la fase no cambia
+  los promedios). Doble unidad: capacidad 1.024 [P]+[O], 8 puertas [S].
 - Tiempo total = salida del tren − llegada, igual que en Rancagua.
 
 ---
 
-## 5. Implementación en CIW (no escrita todavía)
+## 5. Implementación en CIW
 
 ### 5.1 Archivos en `src/`
 
-| Archivo | Contenido |
-|---|---|
-| `parametros.py` | Todos los parámetros con su etiqueta de origen [P]/[A]/[O]/[S]/[C] en un comentario |
-| `itinerario.py` | Salidas Rancagua y Nos; genera las ventanas y el `ciw.Schedule` de cada réplica |
-| `modelo.py` | Construye la red (5 nodos, 4 clases, `PoissonIntervals`, servicio por clase) |
-| `metricas.py` | Por nodo y por clase: λ efectiva, ρ, L, Lq, W, Wq; tiempo total hasta la salida; Lq en la hora peak; pax por tren y sobre capacidad; percentil 90 |
-| `simular.py` | 30 réplicas del caso base, IC 95 % → `resultados/base.csv` |
-| `calibrar.py` | Barrido de f para la meta de Lq de boletería |
-| `pruebas_carga.py` | Barrido de demanda y de f; límites de saturación |
-| `escenarios.py` | Base y mejoras, ×1,0 y ×1,2 |
-| `economia.py` | Tarifa efectiva, ingresos, costos, margen y costo total por escenario |
-| `graficos.py` | Figuras para la presentación → `resultados/` |
-| `validacion.py` | Casos simplificados contra fórmulas (5.4) |
+| Archivo | Estado | Contenido |
+|---|---|---|
+| `parametros.py` | ✅ | Todos los parámetros con su etiqueta [P]/[A]/[O]/[S]/[C] y su justificación; `config_base()` para los escenarios |
+| `modelo.py` | ✅ | Itinerarios y ventanas por réplica, `ciw.Schedule` de andenes, red de 5 nodos y 4 clases con `PoissonIntervals` |
+| `simulacion.py` | ✅ | Réplicas, métricas por estación y clase, asignación a trenes con capacidad, IC 95 %, CSV |
+| `calibrar.py` | ✅ | Barrido de f para la meta de Lq de boletería → `resultados/calibracion_fraccion_boleteria.csv` |
+| `validacion_mm3.py` | ✅ | M/M/3 en CIW vs Erlang C → `resultados/validacion_mm3.csv` |
+| `caso_base.py` | ✅ | 30 réplicas del caso base → `resultados/base_*.csv` |
+| `pruebas_carga.py` | pendiente | Barrido de demanda y de f; límites de saturación |
+| `escenarios.py` | pendiente | Base y mejoras, ×1,0 y ×1,2 |
+| `economia.py` | pendiente | Ingresos, costos, margen y costo total por escenario |
+| `graficos.py` | pendiente | Figuras para la presentación → `resultados/` |
+| `prototipo_validacion.py` | histórico | Prototipo de la v1 (no se usa) |
+
+Cómo correr (desde la raíz): `pip install -r requirements.txt`, luego `python src/validacion_mm3.py`,
+`python src/calibrar.py` (≈ 4 min) y `python src/caso_base.py` (≈ 30 s).
 
 ### 5.2 Métricas
 
 - Por nodo: λ efectiva, **ρ** (tiempo ocupado / tiempo-servidor disponible; en andenes, solo el tiempo con puertas
   abiertas), **L, Lq** (promedio en el tiempo, integrando la cantidad en el sistema), **W, Wq**.
-- Por clase: tiempo en la red y **tiempo total hasta la salida del tren** (media, p90).
+- Por estación también **Wq p95** y Wq de quienes llegan en la hora peak.
+- Por clase: tiempo en la red y **tiempo total hasta la salida del tren** (media, p95).
 - Boletería: **Lq de la hora peak** (calibración) y máximo de fila.
 - Por tren: pasajeros que suben y exceso sobre la capacidad.
 
@@ -288,15 +317,43 @@ aleatorios comunes, para que las diferencias entre escenarios no sean ruido). IC
 
 ### 5.4 Validación del modelo
 
-- Boletería sola con llegadas Poisson constantes y servicio exponencial (M/M/2) vs fórmula analítica.
-- Torniquetes con s = 10 (M/M/10) vs fórmula.
-- Andén con tren regular y llegadas constantes: espera media ≈ (headway − ventana)/2 vs simulación.
+M/M/3 (λ = 1,5; μ = 0,6; s = 3; ρ = 0,833), 10 réplicas de 10.000 min, contra Erlang C (`resultados/validacion_mm3.csv`):
+
+| Indicador | Erlang C | CIW (± IC 95 %) | Error |
+|---|---|---|---|
+| ρ | 0,8333 | 0,8311 ± 0,0075 | −0,3 % |
+| Wq (min) | 2,341 | 2,319 ± 0,172 | −0,9 % |
+| W (min) | 4,008 | 3,982 ± 0,177 | −0,6 % |
+| Lq | 3,511 | 3,478 ± 0,262 | −1,0 % |
+| L | 6,011 | 5,971 ± 0,272 | −0,7 % |
+| P(esperar) | 0,702 | 0,698 ± 0,014 | −0,7 % |
+
+Todos los valores teóricos quedan dentro del IC 95 %: el simulador y la forma de medir están bien.
 
 ### 5.5 Trampas conocidas de CIW 3.2.7
 
 `Schedule(numbers_of_servers, shift_end_dates)` (no `shifting_times`) · `Triangular(lower, mode, upper)` ·
 matriz de ruteo en `float` · proteger promedios de nodos sin clientes · el `Schedule` se repite cíclicamente si
-el último turno termina antes del fin de la simulación.
+el último turno termina antes del fin de la simulación · `PoissonIntervals` sortea las llegadas al construirse
+(la red se arma después de `ciw.seed`) · en Python ≥ 3.14 `ciw.Simulation` falla al copiar `PoissonIntervals`
+(`cannot pickle 'itertools.cycle' object`): se usa la subclase `PoissonIntervalsCopiable`.
+
+### 5.6 Resultados del caso base (30 réplicas, f = 4,0 %, g = 10 %)
+
+| Estación | λ (pax/min) | Wq (min) | Wq p95 | Lq | Lq peak | ρ | ρ peak |
+|---|---|---|---|---|---|---|---|
+| Boletería R (s = 2) | 1,00 | **7,2 ± 1,5** | 16,3 | 7,2 | **9,6 ± 1,8** | 0,89 | **0,98** |
+| Torniquetes R (s = 10) | 25,0 | 0,00 | 0,00 | 0,0 | 0,0 | 0,12 | 0,15 |
+| Andén R (espera del tren) | 25,0 | 7,8 ± 1,1 | 26,1 | 195 | 244 | 0,29 | 0,29 |
+| Torniquetes N (s = 6) | 36,5 | 0,00 | 0,00 | 0,0 | 0,0 | 0,27 | 0,35 |
+| Andén N | 36,5 | 1,6 | 3,7 | 57 | 75 | 0,41 | 0,52 |
+
+Tiempo total hasta la salida del tren: Rancagua con recarga **30,6 min** (p95 60), Rancagua sin recarga 20,5 (p95 47),
+Nos 3,0 (p95 5,7). Tren de **19:40: 1.205 pasajeros quieren subir, caben 717, quedan ≈ 488 abajo (100 % de las
+réplicas)**; el de 20:15 se llena (717) y arrastra al de 20:35. Ningún tren Nos supera su capacidad (máx. ≈ 320).
+
+**Cuellos de botella:** (1) la **boletería** (ρ peak 0,98) para quien recarga; (2) la **capacidad del tren de 19:40**
+y el hueco de 40 min, que dominan el tiempo de todos los pasajeros de Rancagua. Los torniquetes tienen holgura.
 
 ---
 
@@ -328,7 +385,7 @@ después la **capacidad del tren de 19:40** (m ≈ 1,2) y muy lejos los tornique
 Cada escenario se corre con demanda **×1,0 y ×1,2**. Justificación del ×1,2: 29.070 (jul-2025) → 30.670
 (abr-2026) = +5,5 % en 9 meses ≈ **+7,4 % anual**; a ese ritmo la demanda sube 20 % en ~2,5 años.
 
-Para cada escenario: tabla antes/después (Wq boletería, Lq peak, tiempo total medio y p90, pax del 19:40, ρ),
+Para cada escenario: tabla antes/después (Wq boletería, Lq peak, tiempo total medio y p95, pax del 19:40, ρ),
 nuevo límite de demanda m y costo total (sección 8.5). La conclusión es el escenario recomendado con números.
 
 ---
@@ -337,26 +394,24 @@ nuevo límite de demanda m y costo total (sección 8.5). La conclusión es el es
 
 ### 8.1 Tarifa efectiva
 
-**Tarifas Rancagua [A]:** Alameda–Rancagua general $3.300 (alta) / $2.920 (baja); estudiante $1.750 fijo; adulto mayor
-$1.590; discapacidad paga general. Estudiante por tramo: San Bernardo $710; Buin, Paine y Hospital $1.060; Mostazal $1.750.
+**Tarifas Rancagua [A]:** generales desde Estación Central (app EFE), con tres tramos de precio. Estudiante fija por
+tramo; adulto mayor $1.590 a Rancagua; discapacidad paga general.
 
-**Tarifa general de tramos intermedios: falta** → la consulta el integrante en la app [A]. Provisional [C]:
-estudiante del tramo × (general / estudiante de Rancagua), con tope en la tarifa a Rancagua; adulto mayor proporcional.
-
-| Destino (desde Alameda) | Peso [S] | General alta / baja | Estudiante | Adulto mayor |
+| Tramo (destinos) | Peso [S] | General alta / baja [A] | Estudiante [A] | Adulto mayor |
 |---|---|---|---|---|
-| San Bernardo | 15 % | 1.339 / 1.185 (prov.) | 710 [A] | 645 (prov.) |
-| Buin–Paine–Hospital | 30 % | 1.999 / 1.769 (prov.) | 1.060 [A] | 963 (prov.) |
-| Mostazal–Graneros | 15 % | 3.300 / 2.920 (prov.) | 1.750 [A] | 1.590 (prov.) |
-| Rancagua | 40 % | 3.300 / 2.920 [A] | 1.750 [A] | 1.590 [A] |
+| 1: San Bernardo (13 min) | 15 % | 1.360 / 1.230 | 710 | 655 [C] |
+| 2: Buin Zoo, Buin, Linderos, Paine, Hospital (24–43 min) | 30 % | 2.040 / 1.900 | 1.060 | 983 [C] |
+| 3: Mostazal, Graneros, Rancagua (54–70 min) | 55 % | 3.300 / 2.920 | 1.750 | 1.590 [A] |
+
+Adulto mayor de los tramos 1 y 2 sin dato: [C] proporcional a la general alta (1.590 × tarifa del tramo / 3.300).
 
 Mezcla por tipo [S]: general 67 %, estudiante 20 %, adulto mayor 8 %, discapacidad 5 % (paga general). Justificación:
 la mayoría viaja por trabajo; los estudiantes son un grupo grande de los que van a universidades de Santiago; el
 adulto mayor viaja menos en punta. Pasajeros en horario alto: **65 %** [S] (los viajes por trabajo se concentran en
 las salidas de horario alto: 14 de las 28 salidas al sur).
 
-**Resultado provisional [C]:** tarifa media en horario alto ≈ $2.261, en bajo ≈ $2.045 → **tarifa efectiva ≈ $2.185**.
-Se recalcula cuando estén las tarifas generales de tramos. Sensibilidad: ±10 % en la mezcla.
+**Resultado [C]** (`parametros.tarifa_efectiva_rancagua()`): tarifa media en horario alto ≈ $2.273, en bajo ≈ $2.078
+→ **tarifa efectiva ≈ $2.205** (antes, con tarifas de tramo estimadas, $2.185). Sensibilidad: ±10 % en la mezcla.
 
 **Nos [A]+[S]:** punta bip! $895, estudiante $260; mezcla 80 % general / 20 % estudiante → **≈ $768** por viaje en
 punta (sin tarifa de adulto mayor en la fuente: se asume que paga general). El Nos no se evalúa económicamente
@@ -364,7 +419,7 @@ completo (las mejoras no lo tocan); entra en el costo de espera.
 
 ### 8.2 Ingresos diarios
 
-30.000 pax/día × $2.185 ≈ **$65,6 M/día** (provisional). Con ×1,2: ≈ $78,7 M/día.
+30.000 pax/día × $2.205 ≈ **$66,2 M/día**. Con ×1,2: ≈ $79,4 M/día.
 
 ### 8.3 Costos diarios [S] (todos sensibilizados)
 
@@ -375,7 +430,7 @@ completo (las mejoras no lo tocan); entra en el costo de espera.
 | Equipos | ~50 torniquetes y ~30 puestos de boletería: amortización a 10 años + mantención 10 %/año | ≈ 0,4 M |
 | **Total** | | **≈ 45,0 M** |
 
-**Margen diario provisional ≈ $20,5 M (~31 %).** Punto de equilibrio: el margen se anula con ~$13.500/tren-km;
+**Margen diario provisional ≈ $21,2 M (~32 %).** Punto de equilibrio: el margen se anula con ~$13.600/tren-km;
 se muestra en la presentación para defender el supuesto de $9.000. Nota de defensa: EFE como empresa recibe
 transferencias del Estado; aquí se evalúa el **margen operativo del servicio**, no la empresa completa.
 
@@ -388,22 +443,25 @@ transferencias del Estado; aquí se evalúa el **margen operativo del servicio**
 ### 8.5 Costo total por escenario
 
 **Costo total = costo de operación diario + costo de la espera**, con costo de espera = Σ pasajeros de la punta ×
-tiempo total medio (simulado) × valor del tiempo ($/h, MDSF por verificar). La espera de la mañana se toma como
+tiempo total medio (simulado) × valor del tiempo (~$3.000/h [S]; fuente a citar: MDSF, Precios Sociales 2025, Tabla 2.1). La espera de la mañana se toma como
 despreciable (observado). Se muestran el margen diario y cuánto cambia con cada mejora, y el costo total para
 elegir. Si M3 no se paga con la espera ahorrada, se defiende por capacidad (sección 4.4).
 
 ---
 
-## 9. Datos que debe confirmar el integrante que viaja a diario
+## 9. Datos del integrante que viaja a diario
 
-1. Si los trenes de punta salen en **doble unidad** (sobre todo el de 19:40) y qué tipo de tren es.
-2. Cantidad de **torniquetes del Tren Nos** y si son ~10 los de Rancagua.
-3. Si se puede **esperar en el andén** de Rancagua antes de que abran las puertas (sección 4.6).
-4. **Puertas** por tren (Rancagua y Nos).
-5. Cronometrar ~20 recargas en boletería y ~20 validaciones en torniquete (efectivo, tarjeta, bancaria).
-6. Anotar el largo de la fila de boletería y la hora de apertura de puertas en varios días (valida la calibración y D_k).
-7. Tarifas **generales** de tramos intermedios en la app (San Bernardo, Buin, Paine, Hospital, Mostazal, Graneros).
-8. Proporción aproximada de gente pagando con tarjeta bancaria.
+Respondidos (prompt #3): tren a Rancagua **simple de 3 coches (717)** · Nos **doble** · **2 vías** (a veces 3), con
+ventanas que se pueden traslapar · se **espera dentro del andén**, sin ráfagas en torniquetes · **descenso y
+ventilación** antes de subir · **tarifas generales por tramo**.
+
+Pendientes (mejoran la defensa, no bloquean):
+1. Cantidad de **torniquetes del Tren Nos** (supuesto 6) y confirmar ~10 en Rancagua.
+2. **Puertas** por tren (supuesto 6 en Rancagua y 8 en el Nos doble).
+3. Cronometrar ~20 recargas en boletería y ~20 validaciones en torniquete (efectivo, tarjeta, bancaria).
+4. Anotar el largo de la fila de boletería y la hora de apertura de puertas en varios días (valida la calibración y D_k).
+5. Proporción aproximada de gente pagando con tarjeta bancaria (supuesto 10 %).
+6. Ver si de verdad el 19:40 deja gente abajo (la simulación dice que sí, ~480 pasajeros).
 
 ---
 
@@ -441,8 +499,8 @@ qué la ventana es aleatoria?, ¿por qué no M/M/s?, ¿cuántas réplicas y por 
 | Paso | Tarea |
 |---|---|
 | 1 | Confirmar con el profesor la fecha de entrega y presentación |
-| 2 | Integrante: datos de la sección 9 |
-| 3 | Código: parámetros, itinerario, modelo, métricas, validación |
-| 4 | Calibración de f, caso base con 30 réplicas |
+| 2 | ✅ Integrante: datos principales de la sección 9 |
+| 3 | ✅ Código: parámetros, modelo, simulación, validación M/M/3 |
+| 4 | ✅ Calibración de f (4,0 %), caso base con 30 réplicas |
 | 5 | Pruebas de carga, escenarios ×1,0 y ×1,2, economía |
 | 6 | Gráficos, README, presentación UTEM, ensayo |
