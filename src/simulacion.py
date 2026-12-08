@@ -19,10 +19,12 @@ Definiciones usadas:
     La asignación a trenes (asignar_trenes) aplica la capacidad y manda a los que no caben al tren
     siguiente. Por eso el TIEMPO TOTAL se calcula con la asignación, no con el registro de CIW.
 """
+import atexit
 import csv
 import math
 import os
 from collections import defaultdict
+from concurrent.futures import ProcessPoolExecutor
 
 import ciw
 import numpy as np
@@ -118,12 +120,14 @@ def asignar_trenes(llegadas_anden, trenes):
       tren_de:  id del pasajero → índice del tren en que viaja (None si no alcanza ningún tren)
       demanda:  por tren, cuántos quisieron subir según la regla (sin límite de capacidad)
       suben:    por tren, cuántos subieron (con límite de capacidad)
+      quedaron: ids de los pasajeros que no cupieron en su primer tren y tuvieron que esperar otro
     """
     orden = sorted(range(len(trenes)), key=lambda i: trenes[i]["salida"])
     restante = [t["capacidad"] for t in trenes]
     demanda = [0] * len(trenes)
     suben = [0] * len(trenes)
     tren_de = {}
+    quedaron = set()
     for llega, pid in sorted(llegadas_anden):
         futuros = [i for i in orden if trenes[i]["salida"] > llega]
         if not futuros:
@@ -133,12 +137,15 @@ def asignar_trenes(llegadas_anden, trenes):
         con_espacio = [i for i in futuros if restante[i] > 0]
         if not con_espacio:
             tren_de[pid] = None
+            quedaron.add(pid)
             continue
         j = con_espacio[0]                                # el primero con espacio
+        if j != futuros[0]:
+            quedaron.add(pid)                             # se quedó abajo del tren que quería
         restante[j] -= 1
         suben[j] += 1
         tren_de[pid] = j
-    return tren_de, demanda, suben
+    return tren_de, demanda, suben, quedaron
 
 
 # ---------------------------------------------------------------------------
@@ -193,14 +200,19 @@ def replica(config, r):
             disponible = servidor_minutos(servidores, u, v)
             ocupado = promedio_temporal(inicio, fin_serv, u, v) * (v - u)
             fila["rho" + sufijo] = ocupado / disponible if disponible > 0 else float("nan")
+        # Lq por bloque de 30 min (17:00–20:30), para comparar con fórmulas bloque a bloque.
+        fila["Lq_bloques"] = [promedio_temporal(llegada, inicio, u, u + 30.0)
+                              for u in [0.0] + P.BLOQUES_FIN[:-1]]
         nodos[nombre] = fila
 
     # --- Asignación a trenes y tiempo total hasta la salida ---
     trenes_res = {}
     tren_de = {}
+    quedaron = set()
     for servicio, nodo_anden, trenes in (("Rancagua", 3, trenes_r), ("Nos", 5, trenes_n)):
         llegadas_anden = [(x.arrival_date, x.id_number) for x in por_nodo.get(nodo_anden, [])]
-        asignacion, demanda, suben = asignar_trenes(llegadas_anden, trenes)
+        asignacion, demanda, suben, abajo = asignar_trenes(llegadas_anden, trenes)
+        quedaron |= abajo
         tren_de.update({pid: (servicio, k) for pid, k in asignacion.items()})
         trenes_res[servicio] = [{"salida": t["salida"], "abre": t["abre"], "en_anden": t["en_anden"],
                                  "capacidad": t["capacidad"], "demanda": demanda[k], "suben": suben[k]}
@@ -232,15 +244,44 @@ def replica(config, r):
         fila.update({"en_red": _media(en_red), "total": _media(total), "total_p95": _p95(total)})
         clases[clase] = fila
 
-    return {"nodos": nodos, "clases": clases, "trenes": trenes_res,
+    # --- Por servicio: pasajeros medidos, cuántos quedan abajo y horas-pasajero hasta la salida ---
+    servicios = {}
+    for servicio in ("Rancagua", "Nos"):
+        ids = [pid for pid in medido if SERVICIO_DE_CLASE[clase_de[pid]] == servicio]
+        abajo = sum(1 for pid in ids if pid in quedaron)
+        totales = [trenes_res[servicio][tren_de[pid][1]]["salida"] - entrada[pid]
+                   for pid in ids if tren_de.get(pid, (None, None))[1] is not None]
+        servicios[servicio] = {"n": len(ids), "quedan_abajo": abajo,
+                               "pct_abajo": 100.0 * abajo / len(ids) if ids else 0.0,
+                               "horas_pasajero": float(np.sum(totales)) / 60.0,
+                               "total_medio": _media(totales), "total_p95": _p95(totales)}
+
+    return {"nodos": nodos, "clases": clases, "trenes": trenes_res, "servicios": servicios,
             "sin_tren": sin_tren, "pendientes": pendientes}
 
 
 # ---------------------------------------------------------------------------
 # N réplicas y tablas
 # ---------------------------------------------------------------------------
+# Réplicas en paralelo: cada réplica tiene su semilla fija, así que el resultado es el mismo que en
+# serie (solo cambia el tiempo). SIM_PROCESOS=1 obliga a correr en serie.
+PROCESOS = int(os.environ.get("SIM_PROCESOS", max(1, (os.cpu_count() or 2) - 1)))
+_pool = None
+
+
+def _obtener_pool():
+    """Crea una sola vez el grupo de procesos y lo reutiliza (crearlo cuesta ~1–2 s en Windows)."""
+    global _pool
+    if _pool is None:
+        _pool = ProcessPoolExecutor(max_workers=PROCESOS)
+        atexit.register(_pool.shutdown)
+    return _pool
+
+
 def correr(config, n_replicas=P.N_REPLICAS, mostrar_avance=False):
-    """Corre n réplicas (semillas fijas 1..n) y devuelve la lista de resultados por réplica."""
+    """Corre n réplicas (semillas fijas) y devuelve la lista de resultados por réplica, en orden."""
+    if PROCESOS > 1 and n_replicas > 1:
+        return list(_obtener_pool().map(replica, [config] * n_replicas, range(n_replicas)))
     resultados = []
     for r in range(n_replicas):
         resultados.append(replica(config, r))
@@ -248,6 +289,25 @@ def correr(config, n_replicas=P.N_REPLICAS, mostrar_avance=False):
             print(f"  réplica {r + 1}/{n_replicas}", end="\r", flush=True)
     if mostrar_avance:
         print()
+    return resultados
+
+
+def correr_lote(trabajos, n_replicas):
+    """Corre varias configuraciones de una vez (todas sus réplicas mezcladas en el grupo de procesos).
+
+    trabajos: dict nombre → config. Devuelve dict nombre → lista de resultados por réplica.
+    Es más rápido que llamar a correr() una por una porque no deja procesos ociosos entre configuraciones.
+    """
+    tareas = [(nombre, r) for nombre in trabajos for r in range(n_replicas)]
+    configs = [trabajos[nombre] for nombre, _ in tareas]
+    reps = [r for _, r in tareas]
+    if PROCESOS > 1:
+        salida = list(_obtener_pool().map(replica, configs, reps, chunksize=2))
+    else:
+        salida = [replica(c, r) for c, r in zip(configs, reps)]
+    resultados = {nombre: [] for nombre in trabajos}
+    for (nombre, _), res in zip(tareas, salida):
+        resultados[nombre].append(res)
     return resultados
 
 

@@ -170,7 +170,53 @@ def tarifa_efectiva_nos():
 
 
 # ---------------------------------------------------------------------------
-# 8. Configuración de un escenario
+# 8. Economía del servicio Rancagua, día hábil completo (PLAN.md, sección 8)
+# ---------------------------------------------------------------------------
+SALIDAS_DIA_POR_SENTIDO = 28         # [A] itinerario de lunes a viernes
+VIAJES_DIA = 2 * SALIDAS_DIA_POR_SENTIDO   # 56 viajes-tren por día
+KM_ALAMEDA_RANCAGUA = 82.0           # [P] distancia aproximada por viaje
+COSTO_TREN_KM = 9_000                # [S] energía + conductor + mantención de material rodante y vía,
+                                     #     sin infraestructura. Se sensibiliza ($5.000–$16.000).
+PUESTOS_BOLETERIA = 12               # [S] Alameda 2, Rancagua 2 y 1 en cada una de las otras 8 estaciones
+TURNOS_BOLETERIA = 2                 # [S] dos turnos por día (~05:30–21:30)
+COSTO_BOLETERO_MES = 1_100_000       # [S] costo empresa (sueldo + leyes sociales) por persona
+OTRO_PERSONAL = 60                   # [S] jefes de estación, guardias, supervisión y aseo de las 10 estaciones
+COSTO_OTRO_PERSONAL_MES = 1_200_000  # [S] costo empresa por persona
+DIAS_MES = 30                        # el sueldo se paga todos los días del mes: costo diario = mensual / 30
+N_TORNIQUETES_LINEA = 46             # [S] 10 en Alameda + 4 en cada una de las otras 9 estaciones
+COSTO_TORNIQUETE = 12_000_000        # [S] equipo instalado
+COSTO_PUESTO_BOLETERIA = 3_000_000   # [S] mesón, caja, POS y computador por puesto
+VIDA_UTIL_EQUIPOS = 10               # [S] años (amortización lineal)
+MANTENCION_EQUIPOS = 0.10            # [S] fracción del valor del equipo por año
+DIAS_ANIO = 365
+VALOR_TIEMPO_HORA = 3_000            # [S] valor del tiempo de espera ($/h). Fuente a citar:
+                                     #     MDSF, Precios Sociales 2025, Tabla 2.1
+COMISION_BANCARIA = 0.015            # [S] comisión del adquirente sobre la tarifa pagada con tarjeta bancaria
+
+# ---------------------------------------------------------------------------
+# 9. Escenarios de mejora (PLAN.md, sección 7)
+# ---------------------------------------------------------------------------
+# E1: abrir las 4 boleterías en punta.
+SERVIDORES_BOLETERIA_E1 = 4          # [O] las 4 boleterías ya existen: no hay inversión en equipos
+BOLETEROS_EXTRA_E1 = 2               # dos boleteros más, media jornada (punta 17:00–21:00) [S]
+JORNADA_EXTRA_E1 = 0.5               # [S] fracción de jornada pagada a cada boletero extra
+# E2: fomentar el pago con tarjeta bancaria directo en el torniquete.
+# [S] La mitad de quienes recargan hoy lo hacen con tarjeta de débito o crédito en la boletería [O: se
+# recarga "con efectivo o tarjeta"]. Esa mitad puede pagar directo en el torniquete con la misma tarjeta,
+# así que la fracción que recarga baja a la mitad: 4,0 % → 2,0 %. Quien paga en efectivo, o tiene tarjeta
+# de estudiante o adulto mayor, sigue necesitando la boletería.
+# [S] La campaña lleva el pago con tarjeta bancaria de 10 % a 25 % de los pasajeros: 2 puntos vienen de la
+# boletería y 13 de quienes hoy cargan saldo por adelantado. Tope teórico: 72 % (general + discapacidad).
+FRACCION_BOLETERIA_E2 = FRACCION_BOLETERIA / 2
+FRACCION_BANCARIA_E2 = 0.25
+COSTO_CAMPANA_E2 = 10_000_000        # [S] campaña de difusión, costo único prorrateado en un año hábil
+DIAS_HABILES_ANIO = 250
+# E3: salida adicional a las 19:20 (cubre el hueco de 40 min entre 19:00 y 19:40 en el peak).
+SALIDA_EXTRA_E3 = hora(19, 20)       # [S] mismo tren simple de 717 pax
+VIAJES_EXTRA_E3 = 2                  # [S] el viaje a Rancagua y su regreso (en servicio o en vacío)
+
+# ---------------------------------------------------------------------------
+# 10. Configuración de un escenario
 # ---------------------------------------------------------------------------
 def config_base():
     """Diccionario con todo lo que necesita modelo.py. Los escenarios de mejora copian y modifican esto."""

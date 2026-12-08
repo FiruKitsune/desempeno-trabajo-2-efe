@@ -9,6 +9,10 @@ Fechas: el enunciado fijaba entrega el jue 3-dic-2026; hoy es 8-dic → **confir
 > **v2.1 (prompt #3):** el integrante respondió la sección 9 (tren a Rancagua simple de 717; Nos doble; 2 vías con
 > ventanas que se pueden traslapar; descenso y ventilación antes de subir; se espera dentro del andén; tarifas generales
 > por tramo). Se programó la simulación, se calibró la boletería (f = 4,0 %) y se corrió el caso base (sección 5.6).
+>
+> **v2.2 (prompt #4):** pruebas de carga ×0,8–×2,0 con criterio de saturación (sección 6), comparación con M/M/2,
+> escenarios E1–E5 a ×1,0 y ×1,2 (sección 7), economía con sensibilidad (sección 8), gráficos UTEM, comando único
+> `python src/ejecutar_todo.py` y README completo. **Recomendación: E4** (4 boleterías + salida 19:20).
 
 ---
 
@@ -292,14 +296,16 @@ Salidas desde Alameda en la ventana [A]: **17:05** y **17:30** (tarifa baja $2.9
 | `calibrar.py` | ✅ | Barrido de f para la meta de Lq de boletería → `resultados/calibracion_fraccion_boleteria.csv` |
 | `validacion_mm3.py` | ✅ | M/M/3 en CIW vs Erlang C → `resultados/validacion_mm3.csv` |
 | `caso_base.py` | ✅ | 30 réplicas del caso base → `resultados/base_*.csv` |
-| `pruebas_carga.py` | pendiente | Barrido de demanda y de f; límites de saturación |
-| `escenarios.py` | pendiente | Base y mejoras, ×1,0 y ×1,2 |
-| `economia.py` | pendiente | Ingresos, costos, margen y costo total por escenario |
-| `graficos.py` | pendiente | Figuras para la presentación → `resultados/` |
+| `comparacion_formulas.py` | ✅ | Boletería: M/M/2 y M/G/2 (λ promedio, λ peak, por bloque) vs simulación |
+| `escenarios.py` | ✅ | Base y E1–E5, ×1,0 y ×1,2, 30 réplicas → `escenarios_*.csv` |
+| `pruebas_carga.py` | ✅ | Demanda ×0,8–×2,0, 10 réplicas por punto; límites por componente y escenario → `carga_*.csv` |
+| `economia.py` | ✅ | Ingresos, costos, margen, costo de espera, costo total y sensibilidad al tren-km → `economia_*.csv` |
+| `graficos.py` | ✅ | 8 figuras PNG con colores UTEM → `resultados/0*_*.png` |
+| `ejecutar_todo.py` | ✅ | Comando único: corre todo con semillas fijas y escribe `resultados/ejecucion.txt` |
 | `prototipo_validacion.py` | histórico | Prototipo de la v1 (no se usa) |
 
-Cómo correr (desde la raíz): `pip install -r requirements.txt`, luego `python src/validacion_mm3.py`,
-`python src/calibrar.py` (≈ 4 min) y `python src/caso_base.py` (≈ 30 s).
+Cómo correr (desde la raíz): `pip install -r requirements.txt` y `python src/ejecutar_todo.py` (≈ 6 min con
+12 núcleos; regenera todo `resultados/`). Las réplicas corren en paralelo (`SIM_PROCESOS` fija cuántos procesos).
 
 ### 5.2 Métricas
 
@@ -359,28 +365,48 @@ y el hueco de 40 min, que dominan el tiempo de todos los pasajeros de Rancagua. 
 
 ## 6. Pruebas de carga (límites máximos)
 
-1. **Multiplicador de demanda** m = 1,0 a 3,0 (paso 0,1) sobre λ_R y λ_N. Para cada nodo, el m en que:
-   boletería: Lq del peak > 20 o Wq > 10 min · torniquetes: ρ > 0,85 o Wq > 1 min · tren: algún tren supera su capacidad.
-2. **Fracción f** de 1 % a 8 %: f máxima que soportan 2 y 4 boleterías.
-3. **Ventana de puertas** más corta (Triangular(1; 5; 10)): efecto de los atrasos en la espera y la congestión al subir.
-4. **Torniquetes Nos** 4–8 (sensibilidad del supuesto).
+Ejecutado en el prompt #4 (`src/pruebas_carga.py`): multiplicador de demanda **m = 0,8 a 2,0 (paso 0,1)** sobre
+λ_R y λ_N a la vez, **10 réplicas por punto**, para el caso base y E1–E5. Se redujo el rango de la v2 (1,0–3,0)
+porque todo lo relevante pasa antes de ×1,2 y con ×2,0 los torniquetes siguen holgados.
 
-Resultado esperado (a confirmar): primero se satura la **boletería** (con m ≈ 1,05–1,1 ya supera la fila observada),
-después la **capacidad del tren de 19:40** (m ≈ 1,2) y muy lejos los torniquetes (m > 5).
+**Criterio de saturación** (un componente falla en m si se cumple la condición en el promedio de las réplicas):
+
+| Componente | Satura si… | Justificación |
+|---|---|---|
+| Boletería | Wq > 10 min o Lq peak > 20 | Es más que la fila observada hoy (5–20): la espera hace perder el tren |
+| Torniquetes | Wq > 0,5 min o ρ peak ≥ 0,95 | Un torniquete no debería tener fila; con ρ ≥ 0,95 cualquier ráfaga la forma |
+| Trenes | ≥ 1 % de los pasajeros del servicio queda abajo | Dejar gente en el andén es falla de servicio aunque sea poca |
+
+**Límite** = mayor m de la grilla sin falla en ese punto ni en ninguno menor ("< 0,8" si ya falla en 0,8; "> 2,0"
+si nunca falla).
+
+| Escenario | Boletería R | Torniquetes R | Trenes Rancagua | Torniquetes N | Trenes Nos |
+|---|---|---|---|---|---|
+| Base | 1,0 | > 2,0 | **< 0,8** (primero) | > 2,0 | > 2,0 |
+| E1 / E2 | > 2,0 | > 2,0 | **< 0,8** (primero) | > 2,0 | > 2,0 |
+| E3 | **1,0** (empate) | > 2,0 | **1,0** (empate) | > 2,0 | > 2,0 |
+| E4 | > 2,0 | > 2,0 | **1,1** (primero) | > 2,0 | > 2,0 |
+| E5 | > 2,0 | > 2,0 | **1,0** (primero) | > 2,0 | > 2,0 |
+
+Resultado: lo primero que falla es el **tren a Rancagua** (el 19:40 deja 9 % abajo incluso con ×0,8); la boletería
+llega a Wq 13 min con ×1,1; torniquetes (ρ peak 0,29 R y 0,70 N con ×2,0) y trenes Nos no fallan en la grilla.
+La expectativa de la v2 (boletería primero) no se cumplió: el itinerario es el cuello de botella principal.
+Las pruebas 2–4 de la v2 (barrido de f, ventana corta, torniquetes Nos) quedan como sensibilidad opcional.
 
 ---
 
 ## 7. Mejoras y re-simulación
 
+Escenarios finales (prompt #4; reemplazan la lista M1–M6 de la v2):
+
 | Escenario | Cambio | Qué ataca | Costo de operación extra |
 |---|---|---|---|
-| B | Caso base | — | — |
-| M1 | **4 boleterías** en punta (s = 4) | Fila de boletería | 2 boleteros media jornada |
-| M2 | **Tarjeta bancaria** en el torniquete: g 10 % → 30 %; la mitad de quienes recargaban deja de hacerlo (f → f/2) | Fila de boletería, sin personal extra | Comisión bancaria (~1,5 % de la tarifa de quienes migran) + campaña |
-| M3 | **Salida a las 19:20** (unidad simple) | Hueco de 40 min en el peak y capacidad del 19:40 | 2 viajes × 82 km × costo por tren-km |
-| M4 | M1 + M2 | Boletería | Suma |
-| M5 | M2 + M3 | Boletería + itinerario, sin personal extra | Suma |
-| M6 | M1 + M2 + M3 | Todo | Suma |
+| Base | Situación actual | — | — |
+| E1 | **4 boleterías** en punta (s = 4) | Fila de boletería | 2 boleteros media jornada |
+| E2 | **Tarjeta bancaria** en el torniquete: f 4,0 % → 2,0 % (la mitad de quienes recargan lo hace con tarjeta y puede pagar directo) y g 10 % → 25 %; validación bancaria más lenta (2–7 s) | Fila de boletería, sin personal extra | Comisión 1,5 % sobre los viajes con tarjeta bancaria + campaña $10 M prorrateada en 250 días |
+| E3 | **Salida a las 19:20** (tren simple, 717) | Hueco de 40 min en el peak y capacidad del 19:40 | 2 viajes × 82 km × costo por tren-km |
+| E4 | E1 + E3 | Boletería + itinerario | Suma |
+| E5 | E2 + E3 | Boletería + itinerario, sin personal extra | Suma |
 
 Cada escenario se corre con demanda **×1,0 y ×1,2**. Justificación del ×1,2: 29.070 (jul-2025) → 30.670
 (abr-2026) = +5,5 % en 9 meses ≈ **+7,4 % anual**; a ese ritmo la demanda sube 20 % en ~2,5 años.
@@ -436,9 +462,14 @@ transferencias del Estado; aquí se evalúa el **margen operativo del servicio**
 
 ### 8.4 Costo extra de cada mejora
 
-- M1: 2 boleteros media jornada ≈ $1,2 M/mes → ≈ $40.000/día.
-- M2: comisión bancaria ~1,5 % sobre la tarifa de quienes migran + campaña (costo único, prorrateado a un año).
-- M3: 2 × 82 km × $9.000 ≈ $1,48 M/día. Sin demanda nueva (supuesto conservador).
+- E1: 2 boleteros media jornada ≈ $1,1 M/mes → ≈ $37.000/día (las 4 boleterías ya existen).
+- E2: comisión 1,5 % sobre los viajes con tarjeta bancaria (10 % → 25 % de 30.000 pax) ≈ $149.000/día extra + campaña
+  $10 M / 250 días = $40.000/día.
+- E3: 2 × 82 km × $9.000 ≈ $1,48 M/día (el viaje de 19:20 y su regreso). Sin demanda nueva (supuesto conservador).
+
+Resultado (`src/economia.py`, millones de $ por día, demanda actual): ingresos 66,15; operación base 45,03; **margen
+base 21,1 (31,9 %)**. Δ costo total vs base: E1 −0,03 · E2 +0,02 · E3 −0,56 · **E4 −0,59** · E5 −0,45. Con ×1,2: E4 −2,31.
+Punto de equilibrio del costo por tren-km: $13.600 (base) y $13.100 (E3/E4).
 
 ### 8.5 Costo total por escenario
 
@@ -469,7 +500,7 @@ Pendientes (mejoran la defensa, no bloquean):
 
 ```
 trabajo-2-efe/
-├── README.md                     instalar y correr (pip install -r requirements.txt; python src/simular.py)
+├── README.md                     instalar y correr (pip install -r requirements.txt; python src/ejecutar_todo.py)
 ├── requirements.txt              ciw==3.2.7
 ├── src/                          código (sección 5.1)
 ├── resultados/                   CSV y gráficos generados
@@ -502,5 +533,7 @@ qué la ventana es aleatoria?, ¿por qué no M/M/s?, ¿cuántas réplicas y por 
 | 2 | ✅ Integrante: datos principales de la sección 9 |
 | 3 | ✅ Código: parámetros, modelo, simulación, validación M/M/3 |
 | 4 | ✅ Calibración de f (4,0 %), caso base con 30 réplicas |
-| 5 | Pruebas de carga, escenarios ×1,0 y ×1,2, economía |
-| 6 | Gráficos, README, presentación UTEM, ensayo |
+| 5 | ✅ Pruebas de carga, comparación con fórmulas, escenarios ×1,0 y ×1,2, economía |
+| 6 | ✅ Gráficos, comando único, README |
+| 7 | Presentación UTEM (sección 11) y ensayo |
+| 8 | Opcional: datos de terreno de la sección 9 para afinar supuestos |

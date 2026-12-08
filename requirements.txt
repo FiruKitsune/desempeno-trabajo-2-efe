@@ -1,3 +1,4 @@
 # Probado con Python 3.15.2 (Windows). CIW 3.2.7 también funciona con Python 3.10–3.13.
 ciw==3.2.7
 numpy==2.5.5
+matplotlib==3.11.2

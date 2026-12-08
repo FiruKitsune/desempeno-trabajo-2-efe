@@ -17,6 +17,7 @@ instrucciones que hace avanzar el trabajo). Las consultas cortas o de coordinaci
 | 1 | 2026-12-01 | Planificación | Plan del trabajo y prototipo CIW |
 | 2 | 2026-12-08 | Rediseño del modelo | PLAN.md v2: se suma el tren a Rancagua, datos observados, demanda, calibración y economía de día completo |
 | 3 | 2026-12-08 | Implementación y caso base | Código CIW (parámetros, modelo, simulación), validación M/M/3, calibración de la boletería (f = 4,0 %) y caso base con 30 réplicas |
+| 4 | 2026-12-08 | Pruebas de carga, mejoras y economía | Límites de carga, M/M/2 vs simulación, escenarios E1–E5 (×1,0 y ×1,2), economía, gráficos UTEM, comando único y README; recomienda E4 |
 
 ---
 
@@ -260,3 +261,106 @@ los torniquetes cerca de λ≈65.
 
 **Archivos:** `src/parametros.py`, `src/modelo.py`, `src/simulacion.py`, `src/validacion_mm3.py`, `src/calibrar.py`,
 `src/caso_base.py`, `resultados/*.csv`, `requirements.txt`, `PLAN.md`, `prompts/registro-prompts.md`.
+
+---
+
+## 4 · 2026-12-08 · Pruebas de carga, mejoras, economía, gráficos y README
+
+**Prompt:**
+> Sigue con PLAN.md (v2.1). El caso base ya está validado. Ahora haz las pruebas de carga, las mejoras, la economía, los gráficos y el README.
+> 1. Pruebas de carga: multiplica toda la demanda de ×0,8 a ×2,0 (pasos de 0,1, al menos 10 réplicas por punto). Para cada estación registra Wq, ρ peak y pasajeros por tren. Define y justifica un criterio de saturación (por ejemplo, ρ peak ≥ 0,95, Wq mayor que un umbral aceptable, o trenes sobre capacidad) e informa:
+>
+> * el límite máximo de demanda que soporta el sistema;
+> * qué estación o tren falla primero.
+>
+> 2. Comparación con fórmulas: compara la boletería simulada con un M/M/2 calculado con λ promedio y con λ del peak, para mostrar por qué el modelo no se resuelve con las fórmulas del ramo.
+> 3. Escenarios de mejora (30 réplicas cada uno, con la demanda actual y con demanda ×1,2):
+>
+> * E1: abrir las 4 boleterías en punta.
+> * E2: fomentar el pago con tarjeta bancaria; baja la fracción que recarga (justifica cuánto) y considera que la validación es algo más lenta y que hay comisión bancaria.
+> * E3: agregar una salida a Rancagua a las 19:20.
+> * E4: E1 + E3.
+> * E5: E2 + E3.
+>
+> Para cada uno: tabla antes/después de W, Wq, Lq, ρ, tiempo total hasta la salida del tren, pasajeros que quedan abajo por falta de capacidad y nuevo límite en la prueba de carga. Si aparece un nuevo cuello de botella al arreglar otro, indícalo.
+> 4. Economía: con el itinerario del día completo y el plan:
+>
+> * margen diario del caso base y de cada escenario, con su costo incremental (boleteros extra, comisión bancaria, viaje adicional del tren de las 19:20 con su regreso o posicionamiento);
+> * costo de la espera = horas-pasajero × valor del tiempo;
+> * costo total = operación + espera;
+> * sensibilidad del margen al costo por tren-km.
+>
+> Recomienda un escenario con números.
+> 5. Gráficos en `resultados/` (PNG, colores UTEM: azul `#004EAA`, verde `#78BF26`, azul oscuro `#0B2341`, con etiquetas legibles para la presentación):
+>
+> * diagrama de la red de colas;
+> * caso base por estación;
+> * pasajeros por tren contra la capacidad;
+> * prueba de carga;
+> * comparación de escenarios;
+> * economía.
+>
+> 6. Reproducibilidad: un solo comando que regenere todos los resultados, con semillas fijas, y que diga cuánto demora.
+> 7. README.md completo: qué problema se modela, cómo instalar y ejecutar, estructura de archivos, el modelo y por qué no es M/M/s, la tabla de parámetros con su origen ([P], [A], [O], [S], [C]), la validación M/M/3, los resultados, las conclusiones, las limitaciones y las fuentes.
+> Ejecuta todo, revisa que los gráficos se vean bien, corrige errores y muéstrame un resumen con los números principales y la recomendación. Registra este prompt en el registro y commitea sin hacer push.
+
+**Qué hizo el agente:**
+- `pruebas_carga.py`: demanda ×0,8–×2,0 (paso 0,1), 10 réplicas por punto, para Base y E1–E5 (78 configuraciones,
+  780 réplicas). Guarda Wq, ρ, ρ peak y Lq peak por estación, % que queda abajo por servicio y pasajeros por tren.
+- `comparacion_formulas.py`: boletería contra M/M/2 (λ promedio y λ peak), M/G/2 de Allen–Cunneen y M/M/2 por
+  bloque de 30 min.
+- `escenarios.py`: Base y E1–E5 con 30 réplicas a ×1,0 y ×1,2 (mismas semillas en todos: números aleatorios comunes).
+- `economia.py`: ingresos, costos de operación (trenes, boleteros, otro personal, equipos, comisión), margen, costo
+  de espera, costo total, Δ contra el caso base y sensibilidad del margen al costo por tren-km (punto de equilibrio).
+- `graficos.py`: 8 PNG con colores UTEM y formato chileno (coma decimal): red de colas, caso base por estación,
+  pasajeros por tren vs capacidad, prueba de carga, límites por escenario, fórmulas vs simulación, escenarios y
+  economía. Se revisaron todos visualmente y se corrigieron.
+- `ejecutar_todo.py`: comando único que regenera todo con semillas fijas y escribe `resultados/ejecucion.txt`.
+- `simulacion.py`: réplicas en paralelo con un `ProcessPoolExecutor` reutilizable (11 procesos; `SIM_PROCESOS`
+  para cambiarlo). Los resultados no dependen del número de procesos porque cada réplica fija su semilla.
+- `parametros.py`: secciones 8 (economía) y 9 (escenarios) con origen de cada valor.
+- `README.md` completo y `PLAN.md` v2.2 (secciones 5.1, 6, 7, 8.4, 10 y 12).
+
+**Errores encontrados y corregidos:**
+- **Choque de nombres en los CSV de trenes:** las filas se armaban como `{"escenario", "demanda": m, **tren}` y la
+  columna `demanda` del tren (pasajeros) pisaba el multiplicador; `pruebas_carga.py` fallaba con `StopIteration`.
+  Se renombró a `multiplicador` en `escenarios.py` y `pruebas_carga.py` y se volvieron a correr.
+- **f-string con comillas dobles anidadas** (`f"{f["multiplicador"]}"`): válido solo desde Python 3.12; se cambió a
+  comillas simples para que el código corra en versiones anteriores.
+- **Gráficos:** en el 02 la leyenda tapaba la etiqueta de ρ = 0,95; en el 06 las barras con M/M/2 = ∞ no se
+  distinguían (se rayaron); en el 08 los `$` de los montos se interpretaban como fórmulas LaTeX y borraban parte del
+  título (se desactivó `text.parse_math`), y las etiquetas largas del eje se encimaban (se acortaron); en el 04 el
+  eje logarítmico quedó con etiquetas en LaTeX crudo al desactivar las fórmulas (se formatearon a mano) y la leyenda
+  tapaba una curva; en el 05 la leyenda decía "Trenes Rancaguaancagua" por un `replace` en cadena (se usó un
+  diccionario de nombres).
+
+**Decisiones:**
+- **Criterio de saturación:** boletería Wq > 10 min o Lq peak > 20 (más que la fila observada); torniquetes
+  Wq > 0,5 min o ρ peak ≥ 0,95; trenes ≥ 1 % de los pasajeros del servicio abajo. Límite = mayor m sin falla en ese
+  punto ni en uno menor.
+- **E2:** f baja de 4 % a 2 % (se supone que la mitad de quienes recargan lo hace con tarjeta y con la bancaria
+  paga directo en el torniquete; el resto recarga en efectivo) y g sube de 10 % a 25 %; validación bancaria
+  Triangular(2; 3; 7) s; comisión 1,5 % sobre esos viajes y campaña de $10 M prorrateada en 250 días hábiles.
+- **E1:** las 4 boleterías ya existen; solo cuesta 2 boleteros media jornada (≈ $37 mil/día).
+- **E3:** el tren de 19:20 cuesta 2 viajes de 82 km (ida y regreso/posicionamiento); no se le asigna demanda nueva
+  (conservador).
+- Rango de carga 0,8–2,0 en vez de 1,0–3,0 del plan v2: todo lo relevante ocurre antes de ×1,2.
+
+**Resultados:**
+- **Límite:** lo primero que falla es el **tren a Rancagua** (límite < ×0,8: el 19:40 deja gente abajo incluso con
+  20 % menos demanda); la boletería llega a su límite en ×1,0 (Wq 13 min con ×1,1). Torniquetes y Tren Nos > ×2,0.
+  Con E4 el límite sube a ×1,1.
+- **Fórmulas:** M/M/2 con λ promedio da Wq 9,6 min, M/G/2 5,7 y con λ peak ρ = 1,18 → ∞; la simulación da 7,2 ± 1,5.
+  La fila real va atrasada respecto de la demanda (transitorio): no se resuelve con fórmulas estacionarias.
+- **Escenarios (×1,0):** tiempo total medio Rancagua Base 21,0 → E1 20,7 · E2 20,3 · E3 12,0 · **E4 11,6** ·
+  E5 11,6 min; pasajeros que quedan abajo 1.001 → 9 (E3) / 5 (E4). Wq boletería 7,2 → 0,13 (E1) / 0,31 (E2).
+  Nuevo cuello con ×1,2: trenes de 18:00, 19:20 y 20:15 sobre 717.
+- **Economía (×1,0, M$/día):** ingresos 66,15; margen base 21,1 (31,9 %); Δ costo total E1 −0,03 · E2 +0,02 ·
+  E3 −0,56 · **E4 −0,59** · E5 −0,45 (con ×1,2: E4 −2,31). Equilibrio del costo por tren-km: $13.600 (base),
+  $13.100 (E4).
+- **Recomendación: E4** (4 boleterías en punta + salida 19:20).
+
+**Archivos:** `src/parametros.py`, `src/simulacion.py`, `src/escenarios.py`, `src/pruebas_carga.py`,
+`src/comparacion_formulas.py`, `src/economia.py`, `src/graficos.py`, `src/ejecutar_todo.py`, `resultados/*.csv`,
+`resultados/*.png`, `resultados/ejecucion.txt`, `README.md`, `PLAN.md`, `requirements.txt`,
+`prompts/registro-prompts.md`.
