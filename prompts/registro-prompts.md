@@ -456,6 +456,11 @@ README.
   grilla de calibración, y son correctas.
 - `PLAN.md` sección 12: el paso 7 (presentación) queda marcado para el final, con el código y los resultados cerrados.
 - Se releyeron el enunciado y la rúbrica para contrastar el avance criterio por criterio.
+- **Verificación de reproducibilidad** (a pedido del usuario, "verifica que los cambios realmente funcionen"): en un
+  clon limpio, con un entorno nuevo (`python -m venv .venv` + `pip install -r requirements.txt`, Python 3.12.10,
+  CIW 3.2.7, numpy 2.5.5), `python src/ejecutar_todo.py` terminó sin errores en 6,7 min y **todos los CSV y PNG de
+  `resultados/` salieron idénticos byte a byte** a los commiteados. Solo cambió `ejecucion.txt` (fecha y versión de
+  Python), que se dejó como estaba. Confirma que el repositorio es reproducible también con Python 3.12.
 
 **Decisiones:**
 - `TRASPASO.md` no se toca ni se usa para medir avance (era un documento de traspaso entre integrantes); el

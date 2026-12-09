@@ -544,9 +544,9 @@ Identidad visual UTEM. ~14–16 láminas, repartidas entre todos:
 tiempo total · 11. Pruebas de carga y límites · 12. Mejoras: antes/después (×1,0 y ×1,2) · 13. Economía: tarifa
 efectiva, margen, costo total · 14. **Evidencia de cumplimiento** (requisito ↔ lámina) · 15. Conclusiones y recomendación.
 
-Preguntas que hay que poder responder: ¿de dónde sale λ?, ¿por qué 4 % en boletería (y no el 3 % de la fórmula)?, ¿por qué triangular?, ¿por
-qué la ventana es aleatoria?, ¿por qué no M/M/s?, ¿cuántas réplicas y por qué?, ¿la salida de 19:20 se paga?,
-¿qué pasa si el costo por tren-km es mayor?
+Preguntas que hay que poder responder: ¿de dónde sale λ?, ¿por qué 4 % en boletería (y no el 3 % de la fórmula)?,
+¿por qué triangular?, ¿por qué la ventana es aleatoria?, ¿por qué no M/M/s?, ¿cuántas réplicas y por qué?, ¿la
+salida de 19:20 se paga?, ¿qué pasa si el costo por tren-km es mayor?
 
 ## 12. Próximos pasos
 
