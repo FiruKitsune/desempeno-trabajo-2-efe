@@ -9,6 +9,6 @@
   decisiones/correcciones. Al registrarlo, marcarlo como hecho en `prompts/plan-prompts.md`. La rúbrica (criterio 4)
   exige un registro "claro, ordenado y detallado" del flujo con el agente.
 - Commitear el registro junto con los cambios que produjo ese prompt.
-- El avance se sigue en `PLAN.md` (sección 12) y en el registro. `TRASPASO.md` es un documento aparte: no se usa
+- El avance se sigue en `PLAN.md` (sección 12) y en el registro. `docs/historial/TRASPASO.md` es un documento aparte: no se usa
   para medir avance.
 - Todo debe responder a la rúbrica (`enunciado/rubrica-trabajo-2.pdf`). Todo en español.

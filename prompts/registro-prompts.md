@@ -1,15 +1,21 @@
 # Registro de prompts — Trabajo 2 INFB8091
 
 Registro del trabajo con el agente de codificación, prompt por prompt, para la trazabilidad que pide la rúbrica
-(criterio 4). Cada entrada indica el prompt textual, qué hizo el agente, qué archivos cambió y qué decisiones o
-correcciones salieron de esa iteración.
+(criterio 4). Cada entrada tiene el prompt textual, qué hizo el agente, los errores encontrados y cómo se
+corrigieron, las decisiones y los archivos que cambió.
 
-- **Agente:** Claude Code (sesión en la nube, rama `claude/desempenio-sistemas-ufrn9y`)
+- **Agente:** Claude Code, de Anthropic.
+  - Prompt #1: sesión en la nube, rama `claude/desempenio-sistemas-ufrn9y`.
+  - Desde el prompt #2: app de escritorio sobre el repositorio local `trabajo-2-efe`, rama `main`, con el modelo
+    Claude Opus 5.5. Cada commit del agente lo firma con `Co-Authored-By`.
 - **Por qué este agente:** trabaja directo sobre el repositorio, ejecuta Python/CIW para validar y commitea cada paso.
-- **Desde el prompt #2:** Claude Code (app de escritorio) sobre el repositorio local `trabajo-2-efe`, rama `main`.
+- **Cómo se trabaja:** el grupo prepara cada prompt en `prompts/plan-prompts.md` y lo entrega completo. El agente lo
+  ejecuta y lo registra aquí, y se commitea junto con los cambios que produjo (sin push hasta la entrega). Los
+  archivos de las primeras etapas que ya no se usan (`TRASPASO.md`, `prototipo_validacion.py`) están en
+  `docs/historial/`.
 
 **Criterio de registro:** solo se registran los prompts de trabajo que el grupo prepara y entrega completos al
-agente, como los #1–#5: una lista ordenada de instrucciones que hace avanzar una etapa del trabajo. La conversación
+agente, como los #1–#8: una lista ordenada de instrucciones que hace avanzar una etapa del trabajo. La conversación
 de coordinación con el agente (revisar el estado, correcciones menores, verificar, instalar herramientas, consultas
 cortas) no se registra. Los próximos prompts están planificados en `prompts/plan-prompts.md`.
 
@@ -42,7 +48,7 @@ y captura del aula virtual con las fechas (entrega jueves 3-dic 23:59; presentac
 3. Instaló CIW 3.2.7 y armó un prototipo para validar que los parámetros den un sistema estable en el caso base
    y que se sature al subir λ.
 
-**Correcciones durante la iteración** (errores de API de CIW 3.2.7):
+**Errores encontrados y corregidos** (API de CIW 3.2.7):
 - `ciw.Schedule` usa `shift_end_dates`, no `shifting_times`.
 - `Triangular(lower, mode, upper)`: el orden de los argumentos estaba mal.
 - La matriz de ruteo debe ser de `float` (`0.0`, `1.0`), no enteros.
@@ -52,7 +58,14 @@ y captura del aula virtual con las fechas (entrega jueves 3-dic 23:59; presentac
 **Resultado:** con λ=45 pax/min el sistema es estable; los tótems se saturan cerca de λ≈50 (cuello de botella) y
 los torniquetes cerca de λ≈65.
 
-**Archivos:** `PLAN.md`, `src/prototipo_validacion.py`, `requirements.txt`, `prompts/registro-prompts.md`.
+**Decisiones:**
+- Caso: Tren Nos en Estación Alameda, punta tarde.
+- El tren se modela como un servidor intermitente (`ciw.Schedule`): las puertas atienden solo mientras está en
+  el andén.
+- Solo el 10 % de los pasajeros pasa por los tótems (la mayoría llega con saldo).
+
+**Archivos:** `PLAN.md`, `src/prototipo_validacion.py` (desde el prompt #8 en `docs/historial/`), `requirements.txt`,
+`prompts/registro-prompts.md`.
 
 ---
 
@@ -156,6 +169,9 @@ los torniquetes cerca de λ≈65.
 - Pregunta abierta para el integrante: si se puede esperar en el andén de Rancagua antes de que abran las puertas;
   si no, la cola de torniquetes llega en ráfagas y cambia el modelo.
 - Sin código y sin push, como pidió el prompt.
+
+**Errores:** ninguno. Fue una iteración solo de plan, sin código. Las cuentas se revisaron en la simulación del
+prompt #3, donde la fracción inicial de 3 % para la boletería se recalibró a 4,0 %.
 
 **Archivos:** `PLAN.md`, `prompts/registro-prompts.md`.
 

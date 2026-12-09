@@ -304,9 +304,10 @@ Salidas desde Alameda en la ventana [A]: **17:05** y **17:30** (tarifa baja $2.9
 | `escenarios.py` | ✅ | Base y E1–E6b, ×1,0 y ×1,2, 30 réplicas → `escenarios_*.csv` |
 | `pruebas_carga.py` | ✅ | Demanda ×0,5–×2,0, 10 réplicas por punto; límites por componente y escenario y límite interpolado del tren en pax/min → `carga_*.csv` |
 | `economia.py` | ✅ | Ingresos, costos, margen, costo de espera, costo total y sensibilidad al tren-km → `economia_*.csv` |
-| `graficos.py` | ✅ | 8 figuras PNG con colores UTEM → `resultados/0*_*.png` |
+| `sensibilidad.py` | ✅ | Un supuesto [S] a la vez sobre Base, E3–E6b y el límite del tren (opcional, ~25 min) → `sensibilidad_*.csv` |
+| `graficos.py` | ✅ | 9 figuras PNG con colores UTEM → `resultados/0*_*.png` |
 | `ejecutar_todo.py` | ✅ | Comando único: corre todo con semillas fijas y escribe `resultados/ejecucion.txt` |
-| `prototipo_validacion.py` | histórico | Prototipo de la v1 (no se usa) |
+| `docs/historial/prototipo_validacion.py` | histórico | Prototipo de la v1 (no se usa; se movió fuera de `src/` en el prompt #8) |
 
 Cómo correr (desde la raíz): `pip install -r requirements.txt` y `python src/ejecutar_todo.py` (≈ 9 min con
 12 núcleos; regenera todo `resultados/`). Las réplicas corren en paralelo (`SIM_PROCESOS` fija cuántos procesos).
@@ -555,6 +556,7 @@ trabajo-2-efe/
 ├── src/                          código (sección 5.1)
 ├── resultados/                   CSV y gráficos generados
 ├── prompts/registro-prompts.md   cada prompt con fecha, etapa, qué hizo el agente y decisiones
+├── docs/historial/               traspaso y prototipo de la v1 (citados en el registro)
 └── presentacion/                 diapositivas (PDF)
 ```
 
@@ -587,5 +589,6 @@ salida de 19:20 se paga?, ¿qué pasa si el costo por tren-km es mayor?
 | 6 | ✅ Gráficos, comando único, README |
 | 6b | ✅ Límite del tren en pax/min (×0,5–×0,8), escenario E6, revisión de idioma |
 | 6c | ✅ Sensibilidad de supuestos [S] ejecutada (README 7.6, sección 8.6): las conclusiones resisten; importan el perfil de demanda, *f* y el valor del tiempo |
+| 6d | ✅ Repositorio listo para entregar: archivos históricos en `docs/historial/`, README contrastado con los CSV y con tabla de cumplimiento, registro #1–#8, reproducibilidad en clon limpio |
 | 7 | Presentación UTEM (sección 11) y ensayo — se hace al final, con el código y los resultados cerrados |
 | 8 | Opcional: datos de terreno de la sección 9 para afinar supuestos |

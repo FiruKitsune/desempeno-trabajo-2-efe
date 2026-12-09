@@ -7,6 +7,34 @@ comparación con fórmulas de colas y evaluación económica.
 
 ---
 
+## Dónde se cumple cada requisito
+
+Cada requisito del enunciado (`enunciado/enunciado-trabajo-2.pdf`) y cada criterio de la rúbrica
+(`enunciado/rubrica-trabajo-2.pdf`), con el lugar del repositorio donde se cumple.
+
+| Criterio (pts) | Requisito | Dónde se cumple |
+|---|---|---|
+| 1. Modelado (20) | Proceso real y acotado | Sección 1; `PLAN.md` §1–2 (origen de cada dato: público, app EFE, observación) |
+| | ≥ 2 colas en serie | Sección 4: boletería → torniquetes → andén (Rancagua) y torniquetes → andén (Nos); `01_red_colas.png` |
+| | ≥ 1 cola con s ≥ 3 | Torniquetes Rancagua s = 10, torniquetes Nos s = 6, andenes con 6 y 8 puertas (sección 4; `src/parametros.py` §4) |
+| | No resoluble con fórmulas simples | Sección 4 "Por qué no es un M/M/s"; sección 7.2 y `06_comparacion_formulas.png` (M/M/2 da ∞ en el peak) |
+| | Viabilidad económica: ingresos cubren sueldos y operación con margen | Sección 7.5: margen de 31,9 % hoy y de 29,6 % con E4; `src/economia.py`, `economia_*.csv`, `08_economia.png` |
+| 2. Parámetros y CIW (20) | Justificación de λ, μ, T, s y distribuciones | Sección 5 (cada parámetro con su origen); `src/parametros.py` (etiquetas [P]/[A]/[O]/[S]/[C]); `PLAN.md` §4; calibración de *f* (sección 6) |
+| | Sensibilidad a los supuestos | Sección 7.6; `src/sensibilidad.py`, `sensibilidad_*.csv`, `09_sensibilidad.png` |
+| | Simulación correcta en CIW | `src/modelo.py` y `src/simulacion.py`; validación M/M/3 contra Erlang C (sección 6, `validacion_mm3.csv`) |
+| | W, L, Wq, Lq y ρ interpretados | Sección 7.1; `base_estaciones.csv`, `base_tiempo_total.csv`, `02_base_estaciones.png`, `03_base_trenes.png` |
+| | Pruebas de carga y límites máximos | Sección 7.3; `src/pruebas_carga.py`, `carga_*.csv`, `04_prueba_carga.png`, `05_limites_escenarios.png` |
+| 3. Mejoras (20) | Cuellos de botella | Secciones 7.1 y 7.3 (tren de 19:40 y boletería) y conclusión 1 de la sección 8 |
+| | Mejoras concretas, operativas y económicas | Sección 7.4 (E1–E6b) y su costo en la sección 7.5 |
+| | Re-simulación y comparación de escenarios | Sección 7.4 (antes/después con ×1,0 y ×1,2); `escenarios_*.csv`, `07_escenarios.png` |
+| | Conclusiones accionables | Sección 8 (E4 hoy, E6a cuando la demanda pase de ×1,1) |
+| 4. Entregables (10) | Repositorio limpio y 100 % reproducible | Secciones 2–3; `src/ejecutar_todo.py` (comando único, semillas fijas); `resultados/ejecucion.txt`; resultados idénticos en clones limpios |
+| | Registro detallado de prompts | `prompts/registro-prompts.md` (prompts #1–#8: prompt, qué hizo el agente, errores, decisiones, archivos) |
+| 5. Presentación (30) | Problema, decisiones de diseño, evidencia de cumplimiento, justificación de supuestos | `presentacion/` (pendiente). Esquema de láminas y preguntas de defensa en `PLAN.md` §11; los gráficos ya usan los colores UTEM |
+| | Exponen todos los integrantes, con identidad visual UTEM | `presentacion/` (pendiente) |
+
+---
+
 ## 1. Problema
 
 En la tarde de un día hábil, quienes salen de Alameda hacia el sur hacen fila en la **boletería** (solo Rancagua),
@@ -14,9 +42,9 @@ pasan por los **torniquetes** y esperan en el **andén** a que el tren abra sus 
 un itinerario irregular (intervalos de 5 a 40 min) y las puertas abren a horas variables, así que la espera depende
 mucho de a qué hora llega cada persona. El Tren Nos sale cada 6 min.
 
-**Pregunta:** ¿cuántas boleterías abrir, cuánto conviene empujar el pago con tarjeta bancaria y si conviene una
-salida extra a las 19:20 para que la espera sea aceptable y el servicio mantenga margen, hoy y con 20 % más de
-demanda?
+**Pregunta:** ¿cuántas boleterías abrir, cuánto conviene empujar el pago con tarjeta bancaria, si conviene una
+salida extra a las 19:20 y qué capacidad adicional hace falta para que la espera sea aceptable y el servicio
+mantenga margen, hoy y con 20 % más de demanda?
 
 Alcance: lunes a viernes, 17:00–21:20 (17:00–17:30 es calentamiento, llegadas hasta 20:30, se simula hasta que
 sale el último tren que lleva a esos pasajeros). La economía usa el día hábil completo del servicio Rancagua.
@@ -25,7 +53,8 @@ sale el último tren que lleva a esos pasajeros). La economía usa el día hábi
 
 ## 2. Instalación y ejecución
 
-Requiere Python ≥ 3.10 (probado con 3.15.2 en Windows 11).
+Requiere Python ≥ 3.10. Probado en Windows 11 con Python 3.15.2 y 3.12.10 (en clones limpios, con un entorno nuevo
+y `requirements.txt`: los CSV y PNG salen idénticos byte a byte).
 
 ```bash
 python -m venv .venv
@@ -37,8 +66,17 @@ python src/ejecutar_todo.py     # regenera TODOS los CSV y gráficos de resultad
 `ejecutar_todo.py` corre en orden: validación M/M/3 → calibración → caso base → comparación con fórmulas →
 escenarios → pruebas de carga → economía → gráficos. Las semillas son fijas (réplica *r* usa semilla *r* + 1 y
 cada tren tiene su propia semilla), así que **dos corridas dan exactamente los mismos números**. Al final escribe
-`resultados/ejecucion.txt` con versiones y tiempos. En un equipo de 12 núcleos tarda **≈ 9 min** (ver
-`ejecucion.txt`); las réplicas corren en paralelo (`SIM_PROCESOS=1` fuerza una sola).
+`resultados/ejecucion.txt` con versiones y tiempos.
+
+| Corrida | Réplicas | Tiempo (12 núcleos, Windows 11) |
+|---|---|---|
+| `python src/ejecutar_todo.py` | ≈ 2.100 | **≈ 9 min** con 11 procesos (por defecto) · TIEMPO_CLON con 6 |
+| Sensibilidad (opcional): `python src/sensibilidad.py` | ≈ 6.500 | **≈ 25 min** con 6 procesos |
+
+Las réplicas corren en paralelo con todos los núcleos menos uno. `SIM_PROCESOS=n` fija cuántos procesos usar
+(`SIM_PROCESOS=1`: en serie) y da los mismos números; con la CPU al 100 % por mucho rato conviene bajar a 4–6. La
+sensibilidad no corre por defecto. Para incluirla en el comando único se usa `SIM_SENSIBILIDAD=1` (PowerShell:
+`$env:SIM_SENSIBILIDAD=1; python src/ejecutar_todo.py`). Si se corta, sigue desde la última variante terminada.
 
 Cada paso también se puede correr suelto, por ejemplo `python src/caso_base.py` o `python src/graficos.py`.
 
@@ -50,7 +88,8 @@ Cada paso también se puede correr suelto, por ejemplo `python src/caso_base.py`
 trabajo-2-efe/
 ├── README.md                      este archivo
 ├── PLAN.md                        plan del trabajo, decisiones de diseño y cuentas
-├── requirements.txt               ciw==3.2.7, numpy, matplotlib
+├── CLAUDE.md                      instrucciones para el agente (qué se registra como prompt)
+├── requirements.txt               ciw==3.2.7, numpy==2.5.5, matplotlib==3.11.2
 ├── src/
 │   ├── parametros.py              todos los parámetros con su origen [P]/[A]/[O]/[S]/[C]
 │   ├── modelo.py                  itinerarios, ventanas de puertas, Schedule de andenes, red CIW
@@ -63,10 +102,18 @@ trabajo-2-efe/
 │   ├── pruebas_carga.py           demanda ×0,5–×2,0 (10 réplicas por punto), límites de saturación
 │   ├── economia.py                ingresos, costos, margen, costo de espera, sensibilidad al tren-km
 │   ├── sensibilidad.py            un supuesto [S] a la vez (opcional, ~25 min)
-│   ├── graficos.py                figuras PNG con colores UTEM
+│   ├── graficos.py                9 figuras PNG con colores UTEM
 │   └── ejecutar_todo.py           comando único de reproducción
-├── resultados/                    CSV, PNG y ejecucion.txt (generados)
-├── prompts/registro-prompts.md    registro del trabajo con el agente
+├── resultados/                    generados por src/ (no se editan a mano)
+│   ├── 01_…09_*.png               gráficos de la presentación
+│   ├── validacion_mm3.csv, calibracion_*.csv, base_*.csv, comparacion_formulas*.csv
+│   ├── carga_*.csv, escenarios_*.csv, economia_*.csv, sensibilidad_*.csv
+│   └── ejecucion.txt              versiones y tiempos de la última corrida completa
+├── prompts/
+│   ├── registro-prompts.md        registro del trabajo con el agente (prompt, qué hizo, errores, decisiones)
+│   └── plan-prompts.md            prompts pendientes y estado según la rúbrica
+├── docs/historial/                traspaso y prototipo de la v1 (ya no se usan; los cita el registro)
+├── presentacion/                  presentación UTEM (pendiente)
 └── enunciado/                     enunciado y rúbrica
 ```
 
@@ -323,12 +370,13 @@ capacidad (el más cargado, el 19:40, llega a 713 como máximo).
 | ρ peak boletería | 1,00 | 0,71 | 0,70 | 1,00 | 0,71 | 0,70 | 0,70 | 0,71 |
 | Tiempo total con recarga (min) | 49,5 | 28,7 | 29,2 | 34,8 | 14,5 | 14,9 | 13,4 | **10,3** |
 | Tiempo total Rancagua, media (min) | 26,8 | 26,2 | 26,0 | 13,4 | 12,7 | 12,6 | 11,6 | **8,3** |
-| Tiempo total Rancagua, p95 (min) | 62,3 | 58,8 | 58,5 | 30,0 | 28,2 | 28,1 | 27,6 | **17,8** |
+| Tiempo total Rancagua, p95 (min) | 62,2 | 58,8 | 58,5 | 30,0 | 28,2 | 28,1 | 27,6 | **17,8** |
 | Pasajeros que quedan abajo | 1.879 | 1.891 | 1.886 | 247 | 270 | 259 | **0** | **0** |
-| Trenes sobre capacidad | 3 | 3 | 3 | 3 | 3 | 3 | **0** | **0** |
+| Trenes sobre capacidad | 3 | 3 | 3 | 3 | 3 | 4 | **0** | **0** |
 
-**Cuellos de botella nuevos:** con E3/E4/E5 y demanda ×1,2 el problema se traslada a otros trenes: el de **18:00**
-(≈ 742 para 717), el nuevo de **19:20** (≈ 775) y el de **20:15** (≈ 853, ≈ 136 abajo). E6a y E6b los resuelven; el
+**Cuellos de botella nuevos:** con E3/E4/E5 y demanda ×1,2 el problema se traslada a otros trenes. Con E4: el de
+**18:00** (≈ 743 para 717), el nuevo de **19:20** (≈ 780) y el de **20:15** (≈ 852, ≈ 135 abajo). Con E5 también el de
+19:40 queda sobre 717 en el 10 % de las réplicas (por eso suma 4 trenes). E6a y E6b los resuelven; el
 siguiente punto débil pasa a ser el **19:40** (≈ 667 de media, máximo 713), que falla primero en ×1,3. Con E2 los
 torniquetes de Rancagua suben apenas (ρ peak 0,16 → 0,19 con ×1,2) por la validación bancaria más lenta: no es
 cuello de botella. Las mejoras de boletería (E1, E2) no cambian nada para quien no recarga: el 95 % de los
