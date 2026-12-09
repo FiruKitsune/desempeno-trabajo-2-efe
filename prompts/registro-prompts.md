@@ -28,6 +28,7 @@ cortas) no se registra. Los próximos prompts están planificados en `prompts/pl
 | 5 | 2026-12-08 | Ajustes finales | Límite del tren en pax/min (prueba de carga desde ×0,5), escenario E6 (unidad doble o salidas extra) con su economía, revisión de idioma; recomienda E4 hoy y E6a al crecer la demanda |
 | 6 | 2026-12-09 | Sensibilidad de supuestos | `sensibilidad.py` (un supuesto [S] a la vez) y gráfico tornado programados; umbral del valor del tiempo (E4 conviene desde $2.170/h). La simulación completa no se pudo ejecutar: el equipo se apagó por exigencia de CPU |
 | 7 | 2026-12-09 | Ejecución de la sensibilidad | Corrida completa (25 min, con punto de control), tornado rehecho y resultados en README/PLAN/`parametros.py`: el cuello y E6a con ×1,2 no cambian; importan el perfil de demanda, *f* y el valor del tiempo |
+| 8 | 2026-12-09 | Repositorio limpio y trazabilidad | Archivos históricos a `docs/historial/`, README contrastado con los CSV (3 correcciones), tabla de cumplimiento, registro completo y clon limpio con 30 de 31 archivos idénticos |
 
 ---
 
@@ -583,3 +584,82 @@ prompt #3, donde la fracción inicial de 3 % para la boletería se recalibró a 
 `resultados/sensibilidad_resumen.csv`, `resultados/sensibilidad_detalle.csv`, `resultados/sensibilidad_limite.csv`,
 `resultados/sensibilidad_valor_tiempo.csv`, `resultados/09_sensibilidad.png`, `README.md`, `PLAN.md`,
 `prompts/registro-prompts.md`, `prompts/plan-prompts.md`.
+
+---
+
+## 8 · 2026-12-09 · Repositorio limpio y trazabilidad
+
+**Prompt:**
+> Deja el repositorio listo para entregar. El análisis de sensibilidad ya está hecho (registro #7).
+>
+> 1. Archivos que sobran: revisa qué archivos no se usan (por ejemplo `src/prototipo_validacion.py`, `TRASPASO.md` y los `.gitkeep`). Bórralos o muévelos a una carpeta `docs/historial/`, según convenga para la trazabilidad, y explica cada decisión.
+> 2. README: revisa que la estructura de carpetas, los comandos, los tiempos de ejecución (incluida la sensibilidad) y las versiones probadas de Python coincidan con el repositorio real, y que cada tabla coincida con los CSV de `resultados/`.
+> 3. Registro de prompts: revisa que el encabezado y cada entrada (#1 a #8) tengan prompt, qué hizo el agente, archivos, errores y decisiones, y que la numeración coincida con `prompts/plan-prompts.md`.
+> 4. Tabla de cumplimiento: agrega al README una tabla corta "requisito del enunciado → dónde se cumple" (archivo, sección o gráfico), que cubra cada criterio de la rúbrica.
+> 5. Reproducibilidad: corre `ejecutar_todo.py` (sin la sensibilidad) desde un clon limpio y confirma que los resultados son idénticos.
+>
+> Registra este prompt como #8, márcalo como hecho en `prompts/plan-prompts.md` y commitea sin push. Muéstrame el resumen en español.
+
+**Qué hizo el agente:**
+1. **Archivos que sobran** (con `git mv`, que conserva la historia de cada archivo):
+   - `src/prototipo_validacion.py` → `docs/historial/`. Es el prototipo de la v1 y ningún paso lo importa. No se
+     borró porque el registro #1 lo cita. Se comprobó que sigue corriendo desde la nueva ubicación y da los
+     números del registro #1.
+   - `TRASPASO.md` → `docs/historial/`. Era el traspaso entre integrantes antes del rediseño v2 y el prompt #2 lo
+     cita. Se actualizó su ruta en `CLAUDE.md`.
+   - `docs/historial/README.md` (nuevo): qué es cada archivo y dónde se cita.
+   - `resultados/.gitkeep` se borró, porque la carpeta ya tiene 31 archivos.
+   - `presentacion/.gitkeep` se dejó, porque la carpeta sigue vacía hasta el prompt de la presentación y sin el
+     archivo git no la guarda. Se borra cuando llegue la presentación.
+2. **README contra el repositorio y los CSV:** se generaron desde los CSV los mismos valores que muestra cada tabla
+   (secciones 6, 7.1–7.6) y se compararon uno por uno.
+   - Se corrigieron tres diferencias:
+     - p95 de la base con ×1,2: 62,3 → 62,2 (el CSV dice 62,25).
+     - Trenes sobre capacidad de E5 con ×1,2: 3 → 4 (el de 19:40 también pasa de 717 en el 10 % de las réplicas).
+     - Cargas de los "cuellos de botella nuevos": 742/775/853 → 743/780/852. Ahora son las de E4, igual que en el
+       párrafo anterior.
+   - Instalación: versiones probadas (3.15.2 y 3.12.10) y una tabla de tiempos, con ≈ 2.100 réplicas en ≈ 9 min
+     para el comando único y ≈ 6.500 en ≈ 25 min para la sensibilidad. Se agregaron `SIM_PROCESOS`,
+     `SIM_SENSIBILIDAD` y el punto de control.
+   - Estructura de carpetas rehecha: `CLAUDE.md`, `plan-prompts.md`, `docs/historial/`, `presentacion/`, grupos de
+     CSV, 9 gráficos y versiones exactas.
+   - La pregunta del problema ahora incluye la capacidad adicional (E6).
+   - `PLAN.md` §5.1, §10 y §12 quedaron al día.
+3. **Registro:**
+   - El encabezado ahora dice qué agente y modelo se usó en cada etapa (Opus 5.5 desde el #2, según la firma de
+     los commits) y cómo se trabaja.
+   - La entrada #1 no tenía "Decisiones" y la #2 no tenía "Errores": se completaron con lo que ya decía cada una.
+   - La numeración coincide con `plan-prompts.md` (6–8 hechos; quedan 9–11).
+4. **Tabla de cumplimiento** al inicio del README: 18 filas que cubren los 5 criterios de la rúbrica y cada
+   requisito del enunciado, con la sección, el archivo y el gráfico. La presentación (criterio 5) queda marcada como
+   pendiente.
+5. **Reproducibilidad:**
+   - Se hizo un clon limpio de `7dcd613` con un entorno nuevo (`python -m venv` + `pip install -r requirements.txt`;
+     Python 3.15.2, CIW 3.2.7, numpy 2.5.5, matplotlib 3.11.2).
+   - `ejecutar_todo.py` con `SIM_PROCESOS=6` terminó sin errores en 9,7 min.
+   - **30 de 31 archivos de `resultados/` salieron idénticos byte a byte.** Solo cambia `ejecucion.txt`, que
+     registra la fecha y los procesos, y se dejó el commiteado.
+
+**Errores y problemas:**
+- Al revisar el README se encontraron las tres diferencias con los CSV que se describen arriba.
+- El primer borrador de la tabla de tiempos decía ≈ 3.300 réplicas. Al contarlas por paso
+  (calibración 210 + base 30 + fórmulas 30 + escenarios 480 + carga 1.280 + M/M/3 10) dan ≈ 2.100.
+- El primer borrador del encabezado decía "Opus 5.5 desde el #6". La firma de los commits muestra que se usa desde
+  el #2.
+- Python 3.12 ya no está instalado en el equipo (`py -0` solo muestra 3.15), así que el clon limpio se probó con
+  3.15.2. La prueba con 3.12.10 del 8-dic (`019ff3a`) sigue valiendo, porque desde entonces no cambió nada que
+  afecte esos CSV.
+
+**Decisiones:**
+- Mover en vez de borrar lo que el registro cita, para que cada referencia del registro siga llevando a un
+  archivo.
+- Las entradas antiguas del registro no se reescriben. Solo se completan las secciones que faltaban y se anota la
+  nueva ubicación de los archivos.
+- La tabla de cumplimiento va antes de la sección 1, para que el profesor la vea primero, y no cambia la numeración
+  de las secciones.
+- No se volvió a correr la sensibilidad en el clon (el prompt pedía hacerlo sin ella). Sus CSV y
+  `09_sensibilidad.png` vienen del commit `7dcd613`, y el gráfico se regeneró idéntico en el clon.
+
+**Archivos:** `docs/historial/README.md` (nuevo), `docs/historial/TRASPASO.md` y
+`docs/historial/prototipo_validacion.py` (movidos), `resultados/.gitkeep` (borrado), `CLAUDE.md`, `README.md`,
+`PLAN.md`, `prompts/registro-prompts.md`, `prompts/plan-prompts.md`.

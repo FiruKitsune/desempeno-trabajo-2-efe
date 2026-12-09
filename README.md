@@ -70,7 +70,7 @@ cada tren tiene su propia semilla), así que **dos corridas dan exactamente los 
 
 | Corrida | Réplicas | Tiempo (12 núcleos, Windows 11) |
 |---|---|---|
-| `python src/ejecutar_todo.py` | ≈ 2.100 | **≈ 9 min** con 11 procesos (por defecto) · TIEMPO_CLON con 6 |
+| `python src/ejecutar_todo.py` | ≈ 2.100 | **≈ 9 min** con 11 procesos (por defecto) · ≈ 10 min con 6 |
 | Sensibilidad (opcional): `python src/sensibilidad.py` | ≈ 6.500 | **≈ 25 min** con 6 procesos |
 
 Las réplicas corren en paralelo con todos los núcleos menos uno. `SIM_PROCESOS=n` fija cuántos procesos usar
