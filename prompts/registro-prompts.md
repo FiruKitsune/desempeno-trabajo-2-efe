@@ -8,9 +8,10 @@ correcciones salieron de esa iteración.
 - **Por qué este agente:** trabaja directo sobre el repositorio, ejecuta Python/CIW para validar y commitea cada paso.
 - **Desde el prompt #2:** Claude Code (app de escritorio) sobre el repositorio local `trabajo-2-efe`, rama `main`.
 
-**Criterio de registro:** solo se registran como prompts las instrucciones de trabajo (una seguidilla de
-instrucciones que hace avanzar el trabajo). Las consultas cortas o de coordinación ("muéstrame el plan",
-"pásame el archivo") no se registran.
+**Criterio de registro:** solo se registran los prompts de trabajo que el grupo prepara y entrega completos al
+agente, como los #1–#5: una lista ordenada de instrucciones que hace avanzar una etapa del trabajo. La conversación
+de coordinación con el agente (revisar el estado, correcciones menores, verificar, instalar herramientas, consultas
+cortas) no se registra. Los próximos prompts están planificados en `prompts/plan-prompts.md`.
 
 | # | Fecha | Etapa | Resumen |
 |---|---|---|---|
@@ -439,32 +440,3 @@ los torniquetes cerca de λ≈65.
 **Archivos:** `src/modelo.py`, `src/parametros.py`, `src/simulacion.py`, `src/escenarios.py`,
 `src/pruebas_carga.py`, `src/economia.py`, `src/graficos.py`, `resultados/*.csv`, `resultados/*.png`,
 `resultados/ejecucion.txt`, `README.md`, `PLAN.md`, `prompts/registro-prompts.md`.
-
-## 6 · 2026-12-08 · Revisión del estado y corrección de detalles
-
-**Prompt:**
-> Ok, entonces, sobre la presentación todavía no lo hagas, lo vamos a hacer al final, ya teniendo todo el trabajo hecho, el código también hecho y todo lo demás. Sobre la pregunta, sobre la fecha de entrega, no te preocupes. Las secciones de estado actual solamente, o sea, ese archivo traspaso.md yo lo ocupé para pasárselo a mi amigo y él tomara un chat de Claude para comenzar el proyecto, simplemente. Pero esto es aparte. Así que no lo tomes en cuenta para marcar avances ni nada. Si son todo lo que vamos a ir actualizando son la parte del plan, los prompts y bueno, todo tiene que ir según la rúbrica que está adjuntada en la parte de... En la parte de enunciado. Sobre el nombre no te preocupes nada ni nada. Así que corrige los detalles y cuéntame cómo iría todo lo demás.
-
-**Contexto:** en el turno anterior (consulta corta, no registrada) el agente clonó el repositorio en un equipo nuevo,
-leyó `TRASPASO.md`, `README.md`, `PLAN.md` y el historial de git, y señaló tres detalles: `TRASPASO.md` desactualizado,
-una pregunta de defensa en `PLAN.md` que decía 3 % cuando *f* calibrada es 4 %, y el nombre de la carpeta raíz en el
-README.
-
-**Qué hizo el agente:**
-- `PLAN.md` sección 11: la pregunta de defensa pasa a "¿por qué 4 % en boletería (y no el 3 % de la fórmula)?".
-  Se revisaron las demás menciones a 3 % en `.md` y `.py`: todas hablan del valor inicial de la fórmula o de la
-  grilla de calibración, y son correctas.
-- `PLAN.md` sección 12: el paso 7 (presentación) queda marcado para el final, con el código y los resultados cerrados.
-- Se releyeron el enunciado y la rúbrica para contrastar el avance criterio por criterio.
-- **Verificación de reproducibilidad** (a pedido del usuario, "verifica que los cambios realmente funcionen"): en un
-  clon limpio, con un entorno nuevo (`python -m venv .venv` + `pip install -r requirements.txt`, Python 3.12.10,
-  CIW 3.2.7, numpy 2.5.5), `python src/ejecutar_todo.py` terminó sin errores en 6,7 min y **todos los CSV y PNG de
-  `resultados/` salieron idénticos byte a byte** a los commiteados. Solo cambió `ejecucion.txt` (fecha y versión de
-  Python), que se dejó como estaba. Confirma que el repositorio es reproducible también con Python 3.12.
-
-**Decisiones:**
-- `TRASPASO.md` no se toca ni se usa para medir avance (era un documento de traspaso entre integrantes); el
-  seguimiento queda en `PLAN.md` y en este registro.
-- No se cambia el nombre de la carpeta raíz en el README ni se gestiona la fecha de entrega (indicación del usuario).
-
-**Archivos:** `PLAN.md`, `prompts/registro-prompts.md`.

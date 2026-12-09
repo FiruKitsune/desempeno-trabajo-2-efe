@@ -1,8 +1,14 @@
 # Instrucciones para el agente — Trabajo 2 (EFE Tren Nos)
 
-- **Registrar los prompts de trabajo** del usuario (solo los que son una seguidilla de instrucciones;
-  no las consultas cortas o de coordinación como "muéstrame el plan") en `prompts/registro-prompts.md`, en el mismo turno en que se trabaja,
-  con el formato: número, fecha, etapa, prompt textual, qué hizo el agente, archivos tocados y decisiones/
-  correcciones. La rúbrica (criterio 4) exige un registro "claro, ordenado y detallado" del flujo con el agente.
+- **Qué se registra como prompt:** solo los prompts de trabajo que el usuario trae preparados y completos, como los
+  #1–#5 de `prompts/registro-prompts.md` (una lista ordenada de instrucciones que hace avanzar una etapa). Los
+  borradores de los próximos están en `prompts/plan-prompts.md`.
+- **Qué NO se registra:** la conversación de coordinación (revisar el estado, correcciones menores, verificar,
+  instalar herramientas, preguntas cortas), aunque traiga instrucciones.
+- Cada prompt registrado lleva: número, fecha, etapa, prompt textual, qué hizo el agente, archivos tocados y
+  decisiones/correcciones. Al registrarlo, marcarlo como hecho en `prompts/plan-prompts.md`. La rúbrica (criterio 4)
+  exige un registro "claro, ordenado y detallado" del flujo con el agente.
 - Commitear el registro junto con los cambios que produjo ese prompt.
-- Plan del trabajo: `PLAN.md`. Todo en español.
+- El avance se sigue en `PLAN.md` (sección 12) y en el registro. `TRASPASO.md` es un documento aparte: no se usa
+  para medir avance.
+- Todo debe responder a la rúbrica (`enunciado/rubrica-trabajo-2.pdf`). Todo en español.
