@@ -33,6 +33,9 @@ Además, para el valor del tiempo se calcula el rango exacto en que E4 sigue sie
 Uso:  python src/sensibilidad.py  → resultados/sensibilidad_resumen.csv, sensibilidad_detalle.csv,
                                     sensibilidad_limite.csv, sensibilidad_valor_tiempo.csv
 """
+import json
+import os
+import shutil
 import time
 
 import economia as EC
@@ -47,6 +50,10 @@ GRILLA_LIMITE = {"Base": [0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
                  "E4": [0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5]}
 REPLICAS_LIMITE = PC.REPLICAS_CARGA
 TOLERANCIA_LIMITE = 0.05
+
+# Punto de control: los resultados de cada variante se guardan apenas terminan, así una corrida cortada (el equipo
+# se apagó una vez por la carga de CPU) sigue desde donde quedó. La carpeta se borra al terminar bien.
+CARPETA_CONTROL = os.path.join(os.path.dirname(S.RESULTADOS), ".control_sensibilidad")
 
 # Perfiles alternativos de demanda (pesos de 17:00, 17:30, …, 20:00). Los pesos medidos (sin el bloque de
 # calentamiento) suman 6,5 igual que el actual, así que la demanda total de la punta es la misma; cambia la
@@ -159,16 +166,35 @@ def recomendar(detalle_variante):
 # ---------------------------------------------------------------------------
 # Corrida
 # ---------------------------------------------------------------------------
+def simular_variante(v):
+    """Resúmenes (escenario, m) de una variante: los escenarios con 30 réplicas y la grilla del límite con 10."""
+    archivo = os.path.join(CARPETA_CONTROL, clave(v).replace("|", "__").replace("%", "pct").replace(" ", "_") + ".json")
+    if os.path.exists(archivo):
+        with open(archivo, encoding="utf-8") as f:
+            guardado = json.load(f)
+        return ({tuple(json.loads(k)): x for k, x in guardado["principal"].items()},
+                {tuple(json.loads(k)): x for k, x in guardado["limite"].items()})
+    inicio = time.time()
+    principal = {(e, m): config_variante(e, m, v[3]) for e in ESCENARIOS_SENS for m in MULTIPLICADORES}
+    limites = {(e, m): config_variante(e, m, v[3]) for e, grilla in GRILLA_LIMITE.items() for m in grilla}
+    res_p = {k: E.resumen(k[0], k[1], x) for k, x in S.correr_lote(principal, P.N_REPLICAS).items()}
+    res_l = {k: E.resumen(k[0], k[1], x) for k, x in S.correr_lote(limites, REPLICAS_LIMITE).items()}
+    os.makedirs(CARPETA_CONTROL, exist_ok=True)
+    with open(archivo, "w", encoding="utf-8") as f:
+        json.dump({"principal": {json.dumps(list(k)): x for k, x in res_p.items()},
+                   "limite": {json.dumps(list(k)): x for k, x in res_l.items()}}, f)
+    print(f"  {v[1]} · {v[2]}: {time.time() - inicio:.0f} s", flush=True)
+    return res_p, res_l
+
+
 def correr():
-    simuladas = [v for v in VARIANTES if v[0] not in SOLO_ECONOMIA]
-    principal = {(clave(v), e, m): config_variante(e, m, v[3])
-                 for v in simuladas for e in ESCENARIOS_SENS for m in MULTIPLICADORES}
-    limites = {(clave(v), e, m): config_variante(e, m, v[3])
-               for v in simuladas for e, grilla in GRILLA_LIMITE.items() for m in grilla}
-    res_principal = S.correr_lote(principal, P.N_REPLICAS)
-    res_limite = S.correr_lote(limites, REPLICAS_LIMITE)
-    resumen_sim = {k: E.resumen(k[1], k[2], r) for k, r in res_principal.items()}
-    resumen_lim = {k: E.resumen(k[1], k[2], r) for k, r in res_limite.items()}
+    resumen_sim, resumen_lim = {}, {}
+    for v in VARIANTES:
+        if v[0] in SOLO_ECONOMIA:
+            continue
+        res_p, res_l = simular_variante(v)
+        resumen_sim.update({(clave(v), e, m): x for (e, m), x in res_p.items()})
+        resumen_lim.update({(clave(v), e, m): x for (e, m), x in res_l.items()})
 
     detalle, filas_limite, filas_resumen = [], [], []
     for v in VARIANTES:
@@ -277,6 +303,7 @@ def main():
     for f in vt:
         print(f"  ×{f['multiplicador']:.1f}  {f['escenario_menor_costo_total']:5} de {f['valor_tiempo_desde']} a {f['valor_tiempo_hasta']}")
     print(f"({time.time() - inicio:.0f} s)")
+    shutil.rmtree(CARPETA_CONTROL, ignore_errors=True)
 
 
 if __name__ == "__main__":

@@ -62,7 +62,7 @@ trabajo-2-efe/
 │   ├── escenarios.py              Base y E1–E6b, demanda ×1,0 y ×1,2 (30 réplicas)
 │   ├── pruebas_carga.py           demanda ×0,5–×2,0 (10 réplicas por punto), límites de saturación
 │   ├── economia.py                ingresos, costos, margen, costo de espera, sensibilidad al tren-km
-│   ├── sensibilidad.py            un supuesto [S] a la vez (opcional, ~15 min)
+│   ├── sensibilidad.py            un supuesto [S] a la vez (opcional, ~25 min)
 │   ├── graficos.py                figuras PNG con colores UTEM
 │   └── ejecutar_todo.py           comando único de reproducción
 ├── resultados/                    CSV, PNG y ejecucion.txt (generados)
@@ -407,25 +407,71 @@ $3.000/h, el valor del tiempo tendría que bajar un 28 % para que cambie. Si el 
 el tiempo ahorrado y convendría E1 (abrir las 4 boleterías), aunque E1 sigue dejando ≈ 1.000 pasajeros abajo: E3/E4
 se justificarían igual por capacidad.
 
-**Resto de los supuestos (código listo, pendiente de ejecutar).** `src/sensibilidad.py` mueve un supuesto a la vez
-y vuelve a simular Base, E3, E4, E5, E6a y E6b (×1,0 y ×1,2, 30 réplicas) y el límite del tren (10 réplicas por
-punto):
+**Resto de los supuestos (simulado).** `src/sensibilidad.py` mueve un supuesto a la vez, deja todo lo demás en su
+valor actual y vuelve a simular Base, E3, E4, E5, E6a y E6b (×1,0 y ×1,2, 30 réplicas, mismos números aleatorios)
+y el límite del tren a Rancagua de hoy y de E4 (10 réplicas por punto). Son 13 variantes y ≈ 6.500 réplicas: 25 min
+con `SIM_PROCESOS=6`. E1 y E2 quedan fuera porque no tocan el itinerario y nunca compiten por el primer lugar.
 
-| Supuesto | Actual | Niveles |
-|---|---|---|
-| Tarjeta bancaria *g* | 10 % | 5 % y 20 % |
-| Tiempos de validación en torniquete | 1–5 s / 2–7 s | −50 % y +50 % |
-| Torniquetes del Nos | 6 | 4 y 8 |
-| Puertas por tren a Rancagua | 6 | 4 y 8 |
-| Perfil de demanda (peak / media) | 1,29 | 1,11 (más plano) y 1,57 (más marcado), misma demanda total |
-| Fracción que recarga *f* | 4,0 % | 3 % y 5 % |
-| Valor del tiempo | $3.000/h | $2.000 y $5.000/h |
+| Supuesto (actual) | Nivel | Cuello principal | Límite tren hoy | Límite con E4 | Ahorro E4 vs hoy (M$/día) | Mejor hoy | Con ×1,2 |
+|---|---|---|---|---|---|---|---|
+| **Valores actuales** | — | Trenes Rancagua | **0,62** | **1,10** | **0,59** | **E4** | **E6a** |
+| Tarjeta bancaria *g* (10 %) | 5 % | Trenes Rancagua | 0,62 | 1,08 | 0,61 | E4 | E6a |
+| | 20 % | Trenes Rancagua | 0,62 | 1,06 | 0,55 | E4 | E6a |
+| Validación en torniquete (1–5 s / 2–7 s) | −50 % | Trenes Rancagua | 0,62 | 1,10 | 0,59 | E4 | E6a |
+| | +50 % | Trenes Rancagua | 0,62 | 1,10 | 0,59 | E4 | E6a |
+| Torniquetes del Nos (6) | 4 | Trenes Rancagua | 0,62 | 1,10 | 0,59 | E4 | E6a |
+| | 8 | Trenes Rancagua | 0,62 | 1,10 | 0,59 | E4 | E6a |
+| Puertas por tren a Rancagua (6) | 4 | Trenes Rancagua | 0,62 | 1,10 | 0,59 | E4 | E6a |
+| | 8 | Trenes Rancagua | 0,62 | 1,10 | 0,59 | E4 | E6a |
+| Perfil de demanda (peak 1,29 × media) | más plano (1,11 ×) | Trenes Rancagua | **0,67** | **0,87** | 0,43 | E4 | E6a |
+| | más marcado (1,57 ×) | Trenes Rancagua | **0,52** | **0,98** | 1,00 | E4 | E6a |
+| Fracción que recarga *f* (4,0 %) | 3 % | Trenes Rancagua | 0,62 | 1,10 | 0,51 | **E3** | E6a |
+| | 5 % | Trenes Rancagua | 0,62 | 1,10 | 0,68 | E4 | E6a |
+| Valor del tiempo ($3.000/h) | $2.000/h | Trenes Rancagua | 0,62 | 1,10 | −0,11 | **Base** | E6a |
+| | $5.000/h | Trenes Rancagua | 0,62 | 1,10 | 2,00 | E4 | E6a |
 
-Para cada nivel informa si cambian el cuello de botella principal, el límite del tren a Rancagua, el ranking de
-escenarios por costo total y la recomendación, y dibuja un gráfico tornado (`resultados/09_sensibilidad.png`). Son
-≈ 4.000 réplicas (~15 min con la CPU al 100 %), por eso no corre por defecto: `python src/sensibilidad.py` o
-`SIM_SENSIBILIDAD=1 python src/ejecutar_todo.py`. En un equipo que se calienta, `SIM_PROCESOS=4` reparte menos
-carga y da los mismos números.
+Límites en veces la demanda actual (≥ 1 % de los pasajeros queda abajo, interpolado). "Mejor hoy" = menor costo total
+con ×1,0; "con ×1,2" = el de menor costo de operación entre los que dejan abajo menos del 1 % con ×1,2. Detalle en
+`resultados/sensibilidad_resumen.csv`, `_detalle.csv` (cada escenario y nivel), `_limite.csv` (la grilla del límite) y
+`_valor_tiempo.csv`; gráfico tornado en `resultados/09_sensibilidad.png`.
+
+![Sensibilidad](resultados/09_sensibilidad.png)
+
+**Qué cambia con cada supuesto:**
+
+1. **Cuello de botella principal: no cambia con ningún supuesto.** Siempre es el tren a Rancagua, con un índice de
+   saturación (indicador / umbral) de 22 a 26 en el caso actual y de 5 a 13 en E4 con ×1,2; el segundo
+   componente nunca pasa de 2,1. Lo que sí se mueve es el segundo lugar: la boletería pasa su umbral con *f* = 5 %
+   (Wq 20,5 min) y con el peak más marcado (Wq 12,5 min). Con *f* = 3 % queda en 1,6 min y el segundo lugar pasa a
+   ser los torniquetes del Nos, muy lejos del umbral.
+2. **Límite del tren: solo lo mueve el perfil de demanda.**
+   - Hoy queda entre 0,52 y 0,67 veces la demanda actual (0,62 con el perfil supuesto).
+   - Con E4 queda entre 0,87 y 0,98 (1,10 con el perfil supuesto). La salida extra de las 19:20 está pensada para el
+     peak actual: si la demanda se reparte distinto, se llenan otros trenes. Con el peak más plano, E4 deja abajo al
+     3,3 % (≈ 150 personas) ya con la demanda actual; con el más marcado, al 1,6 % (≈ 70). E6a deja abajo a 0
+     personas con los tres perfiles.
+   - *g* baja el límite de E4 a 1,06–1,08, dentro de la tolerancia de ±0,05. Los otros supuestos no lo mueven.
+3. **Ranking por costo total: el primer lugar solo cambia con *f* = 3 % y con un valor del tiempo de $2.000/h.**
+   Los otros "cambios" del CSV (`cambia_ranking`) son intercambios entre E3 y E5 o entre E6a y E6b, que con ×1,2
+   están a menos de $0,15 M/día y casi empatados en la referencia (E3 y E5 a $50,15 M/día, E6a y E6b a $53,25 y
+   $53,24).
+4. **Recomendación:**
+   - Con ×1,2, **E6a no cambia con ningún supuesto**. Incluso con el peak más marcado deja abajo solo al 0,46 %.
+   - **Hoy, E4 se mantiene salvo en dos casos:**
+     - Si recarga menos gente (*f* = 3 %), gana E3 (solo la salida de 19:20) por $0,02 M/día: la boletería ya no
+       necesita los dos boleteros extra. El cruce está en *f* ≈ 3,4 % con ×1,0 y en ≈ 3,0 % con ×1,2. La parte
+       central de la recomendación, la salida de las 19:20, no cambia.
+     - Si el tiempo vale menos de $2.170/h, la salida extra no se paga con la espera ahorrada (ver tabla de
+       arriba). Aun así, se justifica por capacidad: sin ella quedan ≈ 1.000 personas abajo cada día.
+
+**Qué supuestos importan y cuáles no:**
+
+| Importan | No importan (en el rango probado) |
+|---|---|
+| **Perfil de demanda:** mueve el límite del tren y si E4 alcanza con la demanda actual. Es el dato que más conviene medir. | Validación en torniquete (±50 %) |
+| **Fracción que recarga *f*:** decide si E4 lleva boleteros extra (E4) o no (E3). | Torniquetes del Nos (4–8) |
+| **Valor del tiempo:** decide si la salida de 19:20 se paga en costo total (umbral $2.170/h). | Puertas por tren a Rancagua (4–8) |
+| | Tarjeta bancaria *g* (5–20 %): mueve el ahorro de E4 en ±$0,04 M/día |
 
 ---
 
@@ -458,16 +504,23 @@ carga y da los mismos números.
      y exige tres surcos adicionales en la punta con solo 2 vías en Alameda. Conviene si EFE tiene capacidad de vía
      y maquinistas disponibles.
    - En costo total, E6 queda ≈ $3,25 M/día sobre E4: es una decisión de **nivel de servicio**, no de costo.
+6. **Las conclusiones resisten los supuestos [S]** (sección 7.6). El cuello de botella (el tren a Rancagua) y E6a
+   con ×1,2 no cambian con ningún supuesto. E4 hoy solo cambia si recarga menos del ≈ 3,4 % (gana E3: la misma
+   salida de 19:20, sin boleteros extra) o si el tiempo vale menos de $2.170/h. El supuesto que más importa es el
+   **perfil de demanda**: con un peak distinto al supuesto, E4 deja abajo entre 1,6 % y 3,3 % ya con la demanda
+   actual, y E6a podría hacer falta antes. Conviene medirlo en terreno.
 
 ---
 
 ## 9. Limitaciones
 
 - La demanda por bloque, el reparto por estación y la mezcla de tarifas son **supuestos** [S] construidos desde
-  cifras diarias públicas; no hay conteos por hora.
+  cifras diarias públicas; no hay conteos por hora. El reparto por bloque (perfil del peak) es el supuesto que más mueve el
+  límite del tren (sección 7.6).
 - La fracción que recarga (*f* = 4 %) es **calibrada** con una observación cualitativa de la fila (5–20 personas),
-  no medida.
-- Tiempos de validación, número de torniquetes del Nos y puertas por tren son supuestos sin cronometrar.
+  no medida. Si fuera menor que ≈ 3,4 %, convendría E3 en vez de E4 (sección 7.6).
+- Tiempos de validación, número de torniquetes del Nos y puertas por tren son supuestos sin cronometrar. La
+  sensibilidad muestra que no cambian ninguna conclusión en los rangos probados (±50 %, 4–8 y 4–8).
 - No se modelan atrasos de salida ni cancelaciones, ni el abandono de la fila de boletería, ni que algunos
   pasajeros que ven el tren lleno prefieran otro medio.
 - La ventana de puertas es independiente entre trenes salvo por las 2 vías.
@@ -479,7 +532,9 @@ carga y da los mismos números.
   disponibles para tres salidas más en la punta.
 - El costo de espera usa un valor del tiempo único y solo la punta tarde; la mañana se toma como despreciable. La
   recomendación E4 requiere un valor del tiempo de al menos $2.170/h (sección 7.6).
-- La sensibilidad de los supuestos de colas (sección 7.6) está programada pero todavía no se ejecuta.
+- La sensibilidad (sección 7.6) mueve un supuesto a la vez y solo en dos niveles; no prueba combinaciones (por
+  ejemplo, un peak más marcado junto con más gente que recarga). El perfil de demanda es el supuesto que más mueve
+  los resultados y no hay conteos por hora para fijarlo.
 - El tren Nos solo entra en la simulación y en el costo de espera; no se evalúa económicamente.
 
 ---

@@ -21,6 +21,7 @@ cortas) no se registra. Los próximos prompts están planificados en `prompts/pl
 | 4 | 2026-12-08 | Pruebas de carga, mejoras y economía | Límites de carga, M/M/2 vs simulación, escenarios E1–E5 (×1,0 y ×1,2), economía, gráficos UTEM, comando único y README; recomienda E4 |
 | 5 | 2026-12-08 | Ajustes finales | Límite del tren en pax/min (prueba de carga desde ×0,5), escenario E6 (unidad doble o salidas extra) con su economía, revisión de idioma; recomienda E4 hoy y E6a al crecer la demanda |
 | 6 | 2026-12-09 | Sensibilidad de supuestos | `sensibilidad.py` (un supuesto [S] a la vez) y gráfico tornado programados; umbral del valor del tiempo (E4 conviene desde $2.170/h). La simulación completa no se pudo ejecutar: el equipo se apagó por exigencia de CPU |
+| 7 | 2026-12-09 | Ejecución de la sensibilidad | Corrida completa (25 min, con punto de control), tornado rehecho y resultados en README/PLAN/`parametros.py`: el cuello y E6a con ×1,2 no cambian; importan el perfil de demanda, *f* y el valor del tiempo |
 
 ---
 
@@ -498,3 +499,71 @@ los torniquetes cerca de λ≈65.
 
 **Archivos:** `src/sensibilidad.py`, `src/modelo.py`, `src/parametros.py`, `src/economia.py`, `src/graficos.py`,
 `src/ejecutar_todo.py`, `README.md`, `PLAN.md`, `prompts/registro-prompts.md`, `prompts/plan-prompts.md`.
+
+---
+
+## 7 · 2026-12-09 · Ejecución de la sensibilidad
+
+**Prompt:**
+> El análisis de sensibilidad del prompt #6 quedó programado (`src/sensibilidad.py`, gráfico `09_sensibilidad.png` en `graficos.py`, paso opcional en `ejecutar_todo.py`), pero no se ejecutó: los resultados de colas están pendientes. Ahora ejecútalo completo.
+>
+> 1. Corre `src/sensibilidad.py` con los niveles y réplicas ya definidos y genera los CSV `sensibilidad_resumen.csv`, `_detalle.csv`, `_limite.csv` y `_valor_tiempo.csv`, y el gráfico `09_sensibilidad.png`. Si aparece algún error, corrígelo y dime qué era.
+> 2. Revisa el gráfico tornado y corrige lo que no se lea bien.
+> 3. Con los resultados reales, completa:
+>    * la sección de sensibilidad del README (7.6) y de PLAN.md (8.5–8.6);
+>    * en `parametros.py`, hasta dónde se puede mover cada supuesto [S] sin que cambie la recomendación;
+>    * lo que figure como pendiente en esas secciones y en las limitaciones.
+> 4. Para cada supuesto, dime si cambia: el cuello de botella principal, el límite de carga del tren a Rancagua, el ranking de escenarios por costo total y la recomendación (E4 hoy, E6a con ×1,2). Cierra con cuáles supuestos importan y cuáles no.
+>
+> Registra este prompt como entrada nueva (#7, ejecución de la sensibilidad) en `prompts/registro-prompts.md`, actualiza `prompts/plan-prompts.md` (marca la sensibilidad como hecha y corre la numeración de los prompts que siguen) y commitea sin push. Muéstrame el resumen en español.
+
+**Qué hizo el agente:**
+- `sensibilidad.py`: antes de correr se agregó un **punto de control por variante**. Cada variante guarda sus
+  resultados en `.control_sensibilidad/` apenas termina, así que si el equipo se apaga, la corrida sigue desde
+  donde quedó. La carpeta se borra al terminar bien y está en `.gitignore`. Se probó con 2 réplicas: la segunda
+  pasada lee el punto de control y da el mismo ranking.
+- Corrida completa con `SIM_PROCESOS=6`: 13 variantes simuladas, ≈ 6.500 réplicas, **1.497 s (25 min)**, sin
+  errores. Cada variante demoró 102–122 s. Se generaron los 4 CSV de `resultados/sensibilidad_*`.
+- `graficos.py`, `09_sensibilidad.png` rehecho después de revisarlo:
+  - se agregó un tercer panel con el límite del tren con E4, que es donde se ven *g* y el perfil;
+  - cada supuesto tiene dos barras finas (nivel bajo arriba, nivel alto abajo), así las etiquetas no se tapan;
+  - se dice "sin cambio" cuando el supuesto no mueve el indicador;
+  - el nivel "4" ya no aparece como "4.0";
+  - el valor actual pasó al eje x;
+  - las notas ya no tapan el título, el eje ni las líneas.
+- Análisis de cada supuesto (README 7.6):
+  - **Cuello de botella principal:** no cambia con ningún supuesto (siempre el tren a Rancagua).
+  - **Límite del tren:** solo lo mueve el perfil de demanda: hoy 0,52–0,67 en vez de 0,62, y con E4 0,87–0,98 en
+    vez de 1,10. Con otro perfil, E4 deja abajo 1,6–3,3 % ya con la demanda actual.
+  - **Ranking:** el primer lugar cambia solo con *f* = 3 % (gana E3) y con $2.000/h (gana la base). El resto son
+    intercambios entre E3 y E5 o entre E6a y E6b, separados por menos de $0,15 M/día.
+  - **Recomendación:** E6a con ×1,2 no cambia con ningún supuesto. E4 hoy cambia a E3 si *f* < ≈ 3,4 %, y a la
+    base si el valor del tiempo es < $2.170/h.
+  - **Importan:** perfil de demanda, *f* y valor del tiempo. **No importan:** validación, torniquetes del Nos,
+    puertas y *g*.
+- README: 7.6 con la tabla completa y la conclusión, punto 6 de las conclusiones, limitaciones (se quitó el
+  "pendiente") y tiempo de ejecución. PLAN.md: 8.5 (confirmación simulada del valor del tiempo), 8.6 con
+  resultados y el paso 6c marcado como hecho. `parametros.py`: rango sin cambio de recomendación junto a cada
+  supuesto [S] movido. `ejecutar_todo.py`: réplicas y tiempo reales de la sensibilidad.
+
+**Errores y problemas:**
+- La simulación no falló. El problema del prompt #6 (el equipo se apagó por la carga de CPU) se resolvió corriendo
+  con 6 procesos en vez de 11 y con el punto de control. Los números no dependen de la cantidad de procesos.
+- El primer tornado no se leía bien:
+  - etiquetas encimadas cuando los dos niveles daban el mismo valor;
+  - "4.0" y "8.0" en vez de 4 y 8, porque `leer()` convierte el texto en número;
+  - "actual 0,62" sobre el título;
+  - "no cambia" y la nota roja sobre el eje x.
+
+**Decisiones:**
+- No se modificó la regla de `cambia_ranking` (cualquier cambio de orden) para no re-simular. En el README se
+  explica qué cambios son de primer lugar y cuáles son empates prácticos.
+- El umbral del valor del tiempo del README se mantiene en $2.170/h: incluye E1, que gana entre $1.720 y $2.170/h.
+  `sensibilidad_valor_tiempo.csv` da $2.160/h porque no incluye E1 ni E2.
+- Con *f* = 3 % gana E3 por solo $0,02 M/día. Se presenta como "la salida de 19:20 se mantiene; lo que depende de
+  *f* son los boleteros extra", no como un cambio de fondo.
+
+**Archivos:** `src/sensibilidad.py`, `src/graficos.py`, `src/parametros.py`, `src/ejecutar_todo.py`, `.gitignore`,
+`resultados/sensibilidad_resumen.csv`, `resultados/sensibilidad_detalle.csv`, `resultados/sensibilidad_limite.csv`,
+`resultados/sensibilidad_valor_tiempo.csv`, `resultados/09_sensibilidad.png`, `README.md`, `PLAN.md`,
+`prompts/registro-prompts.md`, `prompts/plan-prompts.md`.

@@ -14,7 +14,7 @@ Pasos, en orden:
     8. sensibilidad          un supuesto [S] a la vez (OPCIONAL, ver abajo)
     9. graficos              PNG para la presentación
 
-La sensibilidad es la parte más pesada (≈ 4.000 réplicas, ~15 min con 11 procesos y la CPU al 100 %), así que
+La sensibilidad es la parte más pesada (≈ 6.500 réplicas, ~25 min con 6 procesos y la CPU al 100 %), así que
 no corre por defecto. Para incluirla:  SIM_SENSIBILIDAD=1 python src/ejecutar_todo.py  (PowerShell:
 $env:SIM_SENSIBILIDAD=1). También se puede correr sola: python src/sensibilidad.py. En un equipo que se
 calienta conviene bajar los procesos, por ejemplo SIM_PROCESOS=4 (mismos números, solo demora más).

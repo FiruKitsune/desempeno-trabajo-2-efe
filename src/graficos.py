@@ -20,7 +20,7 @@ import matplotlib
 
 matplotlib.use("Agg")                     # sin ventana: solo archivos
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
+from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Patch
 from matplotlib.ticker import FuncFormatter, NullLocator
 
 import escenarios as E
@@ -380,53 +380,66 @@ def economia():
 
 
 def sensibilidad():
-    """Tornado: cuánto se mueven el límite del tren y el ahorro de E4 al mover cada supuesto [S]."""
+    """Tornado: cuánto se mueven el límite del tren (hoy y con E4) y el ahorro de E4 al mover cada supuesto [S].
+
+    Cada supuesto tiene dos barras finas (arriba el nivel bajo, abajo el alto) que parten del valor actual; si
+    ningún nivel lo mueve más que `quieto`, se escribe "sin cambio" en gris.
+    """
     if not os.path.exists(os.path.join(S.RESULTADOS, "sensibilidad_resumen.csv")):
         return "09_sensibilidad.png omitido: falta resultados/sensibilidad_resumen.csv (correr src/sensibilidad.py)"
     filas = leer("sensibilidad_resumen.csv")
+    for f in filas:                                       # leer() convierte "4" en 4.0: se vuelve a texto
+        if isinstance(f["nivel"], float):
+            f["nivel"] = f"{f['nivel']:.0f}"
     ref, otros = filas[0], filas[1:]
     supuestos = list(dict.fromkeys(f["supuesto"] for f in otros))
-    fig, ejes = plt.subplots(1, 2, figsize=(18, 7.2))
+    fig, ejes = plt.subplots(1, 3, figsize=(22, 7.6), gridspec_kw={"wspace": 0.55})
     paneles = (
-        ("limite_tren_base_m", "limite_tren_base", 1.0, "Límite del tren a Rancagua, caso actual\n(× demanda actual, ≥ 1 % queda abajo)"),
-        ("ahorro_E4_vs_base_x1", None, 1e6, "Ahorro de E4 frente a hoy en costo total\n(millones $/día, demanda actual)"),
+        ("limite_tren_base_m", 1.0, 0.01, "Límite del tren a Rancagua, hoy" + chr(10) + "(× demanda actual)"),
+        ("limite_tren_E4_m", 1.0, 0.01, "Límite del tren a Rancagua con E4" + chr(10) + "(× demanda actual)"),
+        ("ahorro_E4_vs_base_x1", 1e6, 0.01, "Ahorro diario de E4 frente a hoy" + chr(10) + "(millones $/día, costo total)"),
     )
-    for ax, (clave, texto_clave, escala, titulo) in zip(ejes, paneles):
+    for ax, (clave, escala, quieto, titulo) in zip(ejes, paneles):
         x_ref = ref[clave] / escala
         datos = []
         for s in supuestos:
-            niveles = [f for f in otros if f["supuesto"] == s]
-            valores = [(f["nivel"], f[clave] / escala if isinstance(f[clave], float) else None,
-                        f[texto_clave] if texto_clave else "") for f in niveles]
-            rango = max([abs(v - x_ref) for _, v, _ in valores if v is not None] + [0.0])
-            datos.append((s, valores, rango))
+            valores = [(f["nivel"], f[clave] / escala) for f in otros if f["supuesto"] == s]
+            datos.append((s, valores, max(abs(v - x_ref) for _, v in valores)))
         datos.sort(key=lambda d: d[2])                     # el que más mueve queda arriba
-        todos = [v for _, valores, _ in datos for _, v, _ in valores if v is not None] + [x_ref]
-        ancho = max(todos) - min(todos) or 1.0
+        todos = [v for _, valores, _ in datos for _, v in valores] + [x_ref]
+        ancho = max(max(todos) - min(todos), 0.1)
         for i, (s, valores, rango) in enumerate(datos):
-            if rango < 1e-9:
-                ax.text(x_ref + 0.02 * ancho, i, "no cambia", va="center", fontsize=10, color=GRIS)
+            if rango < quieto:
+                ax.text(x_ref + 0.03 * ancho, i, "sin cambio", va="center", fontsize=10.5, color=GRIS)
                 continue
-            for j, (nivel, v, texto) in enumerate(valores):
-                if v is None:
-                    ax.text(x_ref, i + (0.18 if j else -0.18), f"{nivel}: {texto}", va="center", fontsize=10)
-                    continue
-                ax.barh(i, v - x_ref, left=x_ref, height=0.62, color=(AZUL, VERDE)[j], alpha=0.9)
-                derecha = v >= x_ref
-                ax.text(v + (0.015 if derecha else -0.015) * ancho, i, f"{nivel}: {num(v, 2)}", va="center",
+            for j, (nivel, v) in enumerate(valores):
+                y = i + (0.19 if j == 0 else -0.19)
+                ax.barh(y, v - x_ref, left=x_ref, height=0.34, color=(AZUL, VERDE)[j], alpha=0.9)
+                chica = abs(v - x_ref) < 0.12 * ancho          # barra corta: etiqueta a la derecha de la línea
+                derecha = v >= x_ref or chica
+                x_texto = max(v, x_ref) if chica else v
+                ax.text(x_texto + (0.02 if derecha else -0.02) * ancho, y, f"{nivel}: {num(v, 2)}", va="center",
                         ha="left" if derecha else "right", fontsize=10)
         ax.axvline(x_ref, color=OSCURO, lw=1.5)
         ax.set_yticks(range(len(datos)), [d[0] for d in datos], fontsize=11.5)
-        ax.set_xlim(min(todos) - 0.45 * ancho, max(todos) + 0.45 * ancho)
+        ax.set_ylim(-0.6, len(datos) - 0.4)
+        ax.set_xlim(min(todos) - 0.65 * ancho, max(todos) + 0.5 * ancho)
         ax.xaxis.set_major_formatter(coma(2))
         ax.set_title(titulo, fontsize=14)
-        ax.text(x_ref, len(datos) - 0.35, f"actual {num(x_ref, 2)}", ha="center", fontsize=10.5, color=OSCURO)
-        if clave.startswith("ahorro") and min(todos) < 0 < max(todos) + 0.45 * ancho:
+        ax.set_xlabel(f"línea oscura = valor con los supuestos actuales ({num(x_ref, 2)})", fontsize=11)
+        if clave.startswith("limite"):
+            ax.text(0.02, 0.02, "límite: ≥ 1 % de los pasajeros" + chr(10) + "queda abajo (interpolado)",
+                    transform=ax.transAxes, ha="left", va="bottom", fontsize=9.5, color=GRIS)
+        else:
             ax.axvline(0, color=ROJO, ls=":", lw=1.5)
-            ax.text(0, -0.85, "bajo 0: hoy cuesta menos que E4", color=ROJO, ha="center", fontsize=10)
-    fig.suptitle("Sensibilidad: se mueve un supuesto [S] a la vez (azul = nivel bajo, verde = nivel alto)",
-                 fontsize=16, fontweight="bold", x=0.01, ha="left")
-    fig.tight_layout()
+            ax.text(-0.03 * ancho, 0, "bajo 0: hoy" + chr(10) + "cuesta menos que E4", color=ROJO,
+                    ha="right", va="center", fontsize=10)
+    fig.legend(handles=[Patch(color=AZUL, label="nivel bajo (perfil: más plano)"),
+                        Patch(color=VERDE, label="nivel alto (perfil: más marcado)")],
+               loc="upper right", ncol=2, fontsize=11.5, frameon=False, bbox_to_anchor=(0.99, 1.0))
+    fig.suptitle("Sensibilidad: se mueve un supuesto [S] a la vez", fontsize=16, fontweight="bold",
+                 x=0.01, ha="left")
+    fig.subplots_adjust(top=0.83, left=0.09, right=0.98, bottom=0.12)
     return guardar(fig, "09_sensibilidad.png")
 
 

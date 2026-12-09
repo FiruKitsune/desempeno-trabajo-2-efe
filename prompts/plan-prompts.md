@@ -4,29 +4,30 @@ Borradores de los próximos prompts de trabajo, en el orden en que conviene darl
 agente. Cuando se ejecuta, se registra en `prompts/registro-prompts.md` con el número que corresponda y se marca
 aquí como hecho. Se pueden ajustar antes de usarlos.
 
-## Estado según la rúbrica (al 8-dic-2026)
+## Estado según la rúbrica (al 9-dic-2026)
 
-| Criterio | Pts | Hecho (prompts #1–#5) | Falta | Prompt |
+| Criterio | Pts | Hecho (prompts #1–#7) | Falta | Prompt |
 |---|---|---|---|---|
 | 1. Modelado y diseño | 20 | Red de 5 nodos con colas en serie, s ≥ 3 (torniquetes y puertas), demostración de que no es M/M/s, economía con margen positivo | Nada obligatorio | — |
-| 2. Parámetros y CIW | 20 | Origen de cada parámetro, validación M/M/3, calibración de *f*, W/L/Wq/Lq/ρ, pruebas de carga con límites | Mostrar que las conclusiones no dependen de los supuestos [S] | 6 |
+| 2. Parámetros y CIW | 20 | Origen de cada parámetro, validación M/M/3, calibración de *f*, W/L/Wq/Lq/ρ, pruebas de carga con límites, sensibilidad de los supuestos [S] (las conclusiones resisten; importan el perfil de demanda, *f* y el valor del tiempo) | Nada obligatorio (opcional: datos de terreno, prompt 9) | ✅ 6–7 |
 | 3. Mejoras y re-simulación | 20 | E1–E6 con ×1,0 y ×1,2, antes/después, nuevos cuellos de botella, recomendación con costos | Nada obligatorio | — |
-| 4. Repo y prompts | 10 | Comando único, semillas fijas, README, registro #1–#5. Reproducibilidad comprobada en un clon limpio (Python 3.12, resultados idénticos) | Limpiar archivos que sobran y dejar el registro y el README al día | 7 |
-| 5. Presentación y defensa | 30 | Esquema de láminas y preguntas en `PLAN.md` (sección 11) | Toda la presentación, el reparto entre integrantes y el guion de defensa | 9 |
+| 4. Repo y prompts | 10 | Comando único, semillas fijas, README, registro #1–#7. Reproducibilidad comprobada en un clon limpio (Python 3.12, resultados idénticos) | Limpiar archivos que sobran y dejar el registro y el README al día | 8 |
+| 5. Presentación y defensa | 30 | Esquema de láminas y preguntas en `PLAN.md` (sección 11) | Toda la presentación, el reparto entre integrantes y el guion de defensa | 10 |
 
 ## Lista
 
 | # | Etapa | Estado |
 |---|---|---|
-| 6 | Sensibilidad de los supuestos | Hecho en parte (registro #6): código listo y umbral del valor del tiempo; falta ejecutar `python src/sensibilidad.py` (~15 min, usar `SIM_PROCESOS=4`) |
-| 7 | Repositorio limpio y trazabilidad | Pendiente |
-| 8 | Datos de terreno (opcional) | Pendiente, depende de que alguien vaya a la estación |
-| 9 | Presentación UTEM y guion de defensa | Pendiente, va al final |
-| 10 | Revisión final contra la rúbrica y entrega | Pendiente |
+| 6 | Sensibilidad de los supuestos | ✅ Hecho (registro #6): código y umbral del valor del tiempo |
+| 7 | Ejecución de la sensibilidad | ✅ Hecho (registro #7): corrida completa, tornado y resultados en README 7.6 |
+| 8 | Repositorio limpio y trazabilidad | Pendiente |
+| 9 | Datos de terreno (opcional) | Pendiente, depende de que alguien vaya a la estación. Prioridad: conteo de pasajeros por media hora (el perfil de demanda es el supuesto que más importa) |
+| 10 | Presentación UTEM y guion de defensa | Pendiente, va al final |
+| 11 | Revisión final contra la rúbrica y entrega | Pendiente |
 
 ---
 
-## Prompt 6 · Sensibilidad de los supuestos
+## Prompt 6 · Sensibilidad de los supuestos (✅ hecho, registro #6; ejecutado en el #7)
 
 **Objetivo:** reforzar el criterio 2 ("justifica rigurosamente los parámetros") y la defensa. Hoy solo el costo por
 tren-km tiene sensibilidad; los supuestos de las colas no.
@@ -49,7 +50,7 @@ tren-km tiene sensibilidad; los supuestos de las colas no.
 
 ---
 
-## Prompt 7 · Repositorio limpio y trazabilidad
+## Prompt 8 · Repositorio limpio y trazabilidad
 
 **Objetivo:** que el repositorio quede "limpio, bien estructurado y 100 % reproducible" (criterio 4, nivel excelente).
 
@@ -65,7 +66,7 @@ tren-km tiene sensibilidad; los supuestos de las colas no.
 
 ---
 
-## Prompt 8 · Datos de terreno (opcional)
+## Prompt 9 · Datos de terreno (opcional)
 
 **Objetivo:** convertir supuestos [S] en datos observados [O] (sección 9 de PLAN.md). Solo si alguien del grupo va a
 la estación; completar los valores entre corchetes antes de usarlo.
@@ -83,7 +84,7 @@ la estación; completar los valores entre corchetes antes de usarlo.
 
 ---
 
-## Prompt 9 · Presentación UTEM y guion de defensa
+## Prompt 10 · Presentación UTEM y guion de defensa
 
 **Objetivo:** criterio 5 (30 pts). Va al final, cuando el código y los resultados estén cerrados. Completar los
 datos entre corchetes antes de usarlo.
@@ -100,6 +101,6 @@ datos entre corchetes antes de usarlo.
 
 ---
 
-## Prompt 10 · Revisión final contra la rúbrica y entrega
+## Prompt 11 · Revisión final contra la rúbrica y entrega
 
 > Revisión final antes de entregar. Revisa el repositorio y la presentación contra `enunciado/rubrica-trabajo-2.pdf`, criterio por criterio, y dime qué nivel alcanzaría cada uno (excelente, bueno, suficiente) y por qué. Corrige lo que se pueda arreglar sin rehacer la simulación. Confirma que el repositorio es accesible para el profesor y que el README tiene el enlace a la presentación. Registra este prompt, commitea y haz push.

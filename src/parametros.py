@@ -59,6 +59,9 @@ PAX_PUNTA_NOS = PAX_DIA_NOS * SHARE_SUR * SHARE_SUBE_ALAMEDA_N * SHARE_PUNTA_N  
 # Perfil por bloques de 30 min (PoissonIntervals). Pesos [S]; peak 18:30–19:30 [O].
 BLOQUES_FIN = [30.0, 60.0, 90.0, 120.0, 150.0, 180.0, 210.0]   # 17:30, 18:00, ..., 20:30
 PESOS_BLOQUES = [0.7, 0.9, 1.1, 1.4, 1.4, 1.0, 0.7]            # 17:00 (calentamiento) ... 20:00
+# Sensibilidad (README 7.6): con el peak entre 1,11 y 1,57 × la media (hoy 1,29) la recomendación no cambia
+# (E4 hoy, E6a con ×1,2), pero es el supuesto que más mueve el límite del tren: hoy 0,52–0,67 y con E4 0,87–0,98
+# (en vez de 0,62 y 1,10). Con otro perfil, E4 deja abajo 1,6–3,3 % ya con la demanda actual.
 
 
 def tasas_por_bloque(pax_punta, pesos=PESOS_BLOQUES):
@@ -93,7 +96,10 @@ LAMBDA_NOS = tasas_por_bloque(PAX_PUNTA_NOS)            # [C] 23,6 · 30,3 · 37
 # con viajeros diarios que recargan por semana o por mes, y con quienes pagan con tarjeta bancaria.
 # Con 2 boleteros, en el peak la boletería trabaja al 99 % (ρ ≈ 0,99): la fila crece y se vacía.
 FRACCION_BOLETERIA = 0.040
+# Sensibilidad: E4 sigue siendo el de menor costo total desde f ≈ 3,4 % (×1,0; ≈ 3,0 % con ×1,2) hasta al menos
+# 5 %. Bajo eso gana E3 (misma salida de 19:20, sin boleteros extra). Con ×1,2 manda E6a con f de 3 a 5 %.
 FRACCION_BANCARIA = 0.10   # [S] paga con tarjeta bancaria en el torniquete (medio nuevo desde may-2026 [O])
+                           #     Sensibilidad: de 5 % a 20 % no cambia la recomendación (límite de E4 1,06–1,08).
 
 # ---------------------------------------------------------------------------
 # 4. Estaciones de servicio (PLAN.md, secciones 3 y 4.5–4.6)
@@ -104,8 +110,9 @@ SERVICIO_BOLETERIA = (0.5, 1.0, 4.0)  # [O] Triangular(mín, moda, máx) min: re
 TORNIQUETES_RANCAGUA = 10            # [O] ~10 torniquetes de acceso al tren a Rancagua (aproximado)
 VALIDACION_TARJETA_EFE = (1 / 60, 2 / 60, 5 / 60)  # [S] Triangular 1–5 s, moda 2 s (tarjeta propia/especial)
 VALIDACION_BANCARIA = (2 / 60, 3 / 60, 7 / 60)     # [S] Triangular 2–7 s, moda 3 s (lectura sin contacto más lenta)
+# Sensibilidad: los tres tiempos de validación (EFE, bancaria y bip!) se pueden mover ±50 % sin que cambie nada.
 
-TORNIQUETES_NOS = 6                  # [S] no se encontró cifra pública; supuesto declarado (sensibilizar 4–8)
+TORNIQUETES_NOS = 6                  # [S] no se encontró cifra pública. Sensibilidad: de 4 a 8 no cambia nada
 VALIDACION_BIP = (1 / 60, 2 / 60, 5 / 60)          # [S] Triangular 1–5 s, moda 2 s (bip! / pase escolar)
 
 SUBIDA_POR_PUERTA = (1.2 / 60, 2.4 / 60)  # [S] Uniforme 1,2–2,4 s por pasajero y puerta
@@ -119,6 +126,7 @@ SALIDAS_RANCAGUA = [hora(17, 5), hora(17, 30), hora(18, 0), hora(18, 20), hora(1
                     hora(19, 0), hora(19, 40), hora(20, 15), hora(20, 35), hora(21, 20)]
 CAPACIDAD_RANCAGUA = 717             # [P] Radio Agricultura: tren nuevo de 3 coches, 717 pax. [O] corre simple
 PUERTAS_RANCAGUA = 6                 # [S] 3 coches × 2 puertas por lado hacia el andén
+                                     #     Sensibilidad: de 4 a 8 no cambia nada (manda la capacidad, no las puertas)
 VIAS_RANCAGUA = 2                    # [O] el servicio usa 2 vías en Alameda (a veces 3): hasta 2 trenes a la vez
 TREN_EN_ANDEN = (2.0, 15.0, 25.0)    # [O] Triangular: min antes de la salida en que el tren queda en el andén
 DESCENSO_VENTILACION = (2.0, 4.0)    # [O] Uniforme: bajan los que vienen de Rancagua y se ventila antes de subir
@@ -194,8 +202,8 @@ VALOR_TIEMPO_HORA = 3_000            # [S] valor del tiempo de espera ($/h). Fue
                                      #     MDSF, Precios Sociales 2025, Tabla 2.1
                                      # Rango sin que cambie la recomendación (E4 = menor costo total):
                                      # $2.170–$17.790/h con ×1,0; $1.220–$11.270/h con ×1,2 (README 7.6).
-# Los demás supuestos [S] de colas (g, validación, torniquetes Nos, puertas, perfil, f) se mueven en
-# src/sensibilidad.py; su rango sin cambio de recomendación se anota aquí cuando se ejecute.
+# Los demás supuestos [S] de colas (g, validación, torniquetes Nos, puertas, perfil, f) se movieron en
+# src/sensibilidad.py; su rango sin cambio de recomendación está anotado junto a cada uno.
 COMISION_BANCARIA = 0.015            # [S] comisión del adquirente sobre la tarifa pagada con tarjeta bancaria
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,211 @@
+supuesto,nivel,escenario,multiplicador,R_porc_abajo,R_quedan_abajo
+Valores actuales,actual,Base,0.4,0.0,0.0
+Valores actuales,actual,Base,0.5,0.0,0.0
+Valores actuales,actual,Base,0.6,0.2591,7.1
+Valores actuales,actual,Base,0.7,3.9778,125.4
+Valores actuales,actual,Base,0.8,9.0498,325.8
+Valores actuales,actual,Base,0.9,15.4945,628.5
+Valores actuales,actual,E4,0.8,0.0,0.0
+Valores actuales,actual,E4,0.9,0.0,0.0
+Valores actuales,actual,E4,1.0,0.1926,8.8
+Valores actuales,actual,E4,1.1,0.9936,49.4
+Valores actuales,actual,E4,1.2,4.5125,244.1
+Valores actuales,actual,E4,1.3,11.9656,701.2
+Valores actuales,actual,E4,1.4,21.4615,1352.6
+Valores actuales,actual,E4,1.5,33.8074,2282.8
+Tarjeta bancaria g,5 %,Base,0.4,0.0,0.0
+Tarjeta bancaria g,5 %,Base,0.5,0.0,0.0
+Tarjeta bancaria g,5 %,Base,0.6,0.3252,8.9
+Tarjeta bancaria g,5 %,Base,0.7,3.8379,121.0
+Tarjeta bancaria g,5 %,Base,0.8,8.771,316.4
+Tarjeta bancaria g,5 %,Base,0.9,15.5004,628.7
+Tarjeta bancaria g,5 %,E4,0.8,0.0,0.0
+Tarjeta bancaria g,5 %,E4,0.9,0.0,0.0
+Tarjeta bancaria g,5 %,E4,1.0,0.0484,2.2
+Tarjeta bancaria g,5 %,E4,1.1,1.2754,63.3
+Tarjeta bancaria g,5 %,E4,1.2,4.2188,228.1
+Tarjeta bancaria g,5 %,E4,1.3,11.8406,693.8
+Tarjeta bancaria g,5 %,E4,1.4,21.4059,1348.8
+Tarjeta bancaria g,5 %,E4,1.5,33.8926,2288.5
+Tarjeta bancaria g,20 %,Base,0.4,0.0,0.0
+Tarjeta bancaria g,20 %,Base,0.5,0.0,0.0
+Tarjeta bancaria g,20 %,Base,0.6,0.3018,8.3
+Tarjeta bancaria g,20 %,Base,0.7,3.7963,119.6
+Tarjeta bancaria g,20 %,Base,0.8,9.2629,334.1
+Tarjeta bancaria g,20 %,Base,0.9,15.5669,632.0
+Tarjeta bancaria g,20 %,E4,0.8,0.0,0.0
+Tarjeta bancaria g,20 %,E4,0.9,0.0,0.0
+Tarjeta bancaria g,20 %,E4,1.0,0.0553,2.5
+Tarjeta bancaria g,20 %,E4,1.1,1.607,79.9
+Tarjeta bancaria g,20 %,E4,1.2,4.2302,229.2
+Tarjeta bancaria g,20 %,E4,1.3,11.9262,699.1
+Tarjeta bancaria g,20 %,E4,1.4,21.5259,1356.8
+Tarjeta bancaria g,20 %,E4,1.5,33.6811,2275.1
+Validación en torniquete,−50 %,Base,0.4,0.0,0.0
+Validación en torniquete,−50 %,Base,0.5,0.0,0.0
+Validación en torniquete,−50 %,Base,0.6,0.2627,7.2
+Validación en torniquete,−50 %,Base,0.7,3.9432,124.3
+Validación en torniquete,−50 %,Base,0.8,9.0696,326.5
+Validación en torniquete,−50 %,Base,0.9,15.4274,625.8
+Validación en torniquete,−50 %,E4,0.8,0.0,0.0
+Validación en torniquete,−50 %,E4,0.9,0.0,0.0
+Validación en torniquete,−50 %,E4,1.0,0.1903,8.7
+Validación en torniquete,−50 %,E4,1.1,0.9956,49.5
+Validación en torniquete,−50 %,E4,1.2,4.4809,242.4
+Validación en torniquete,−50 %,E4,1.3,11.9434,699.9
+Validación en torniquete,−50 %,E4,1.4,21.4328,1350.8
+Validación en torniquete,−50 %,E4,1.5,33.7494,2278.9
+Validación en torniquete,+50 %,Base,0.4,0.0,0.0
+Validación en torniquete,+50 %,Base,0.5,0.0,0.0
+Validación en torniquete,+50 %,Base,0.6,0.2592,7.1
+Validación en torniquete,+50 %,Base,0.7,3.9432,124.3
+Validación en torniquete,+50 %,Base,0.8,9.0638,326.3
+Validación en torniquete,+50 %,Base,0.9,15.4035,624.8
+Validación en torniquete,+50 %,E4,0.8,0.0,0.0
+Validación en torniquete,+50 %,E4,0.9,0.0,0.0
+Validación en torniquete,+50 %,E4,1.0,0.1882,8.6
+Validación en torniquete,+50 %,E4,1.1,1.0016,49.8
+Validación en torniquete,+50 %,E4,1.2,4.5106,244.0
+Validación en torniquete,+50 %,E4,1.3,11.9826,702.2
+Validación en torniquete,+50 %,E4,1.4,21.4361,1351.0
+Validación en torniquete,+50 %,E4,1.5,33.8095,2282.9
+Torniquetes Nos,4,Base,0.4,0.0,0.0
+Torniquetes Nos,4,Base,0.5,0.0,0.0
+Torniquetes Nos,4,Base,0.6,0.2663,7.3
+Torniquetes Nos,4,Base,0.7,3.9528,124.6
+Torniquetes Nos,4,Base,0.8,9.0971,327.5
+Torniquetes Nos,4,Base,0.9,15.4962,628.6
+Torniquetes Nos,4,E4,0.8,0.0,0.0
+Torniquetes Nos,4,E4,0.9,0.0,0.0
+Torniquetes Nos,4,E4,1.0,0.1991,9.1
+Torniquetes Nos,4,E4,1.1,0.9876,49.1
+Torniquetes Nos,4,E4,1.2,4.514,244.2
+Torniquetes Nos,4,E4,1.3,12.0074,703.7
+Torniquetes Nos,4,E4,1.4,21.393,1348.3
+Torniquetes Nos,4,E4,1.5,33.7421,2278.4
+Torniquetes Nos,8,Base,0.4,0.0,0.0
+Torniquetes Nos,8,Base,0.5,0.0,0.0
+Torniquetes Nos,8,Base,0.6,0.2591,7.1
+Torniquetes Nos,8,Base,0.7,3.9622,124.9
+Torniquetes Nos,8,Base,0.8,9.0495,325.8
+Torniquetes Nos,8,Base,0.9,15.4452,626.5
+Torniquetes Nos,8,E4,0.8,0.0,0.0
+Torniquetes Nos,8,E4,0.9,0.0,0.0
+Torniquetes Nos,8,E4,1.0,0.1948,8.9
+Torniquetes Nos,8,E4,1.1,0.9975,49.6
+Torniquetes Nos,8,E4,1.2,4.4994,243.4
+Torniquetes Nos,8,E4,1.3,11.9475,700.2
+Torniquetes Nos,8,E4,1.4,21.424,1350.2
+Torniquetes Nos,8,E4,1.5,33.7364,2278.0
+Puertas por tren Rancagua,4,Base,0.4,0.0,0.0
+Puertas por tren Rancagua,4,Base,0.5,0.0,0.0
+Puertas por tren Rancagua,4,Base,0.6,0.2664,7.3
+Puertas por tren Rancagua,4,Base,0.7,3.9808,125.5
+Puertas por tren Rancagua,4,Base,0.8,9.0222,324.8
+Puertas por tren Rancagua,4,Base,0.9,15.4321,626.0
+Puertas por tren Rancagua,4,E4,0.8,0.0,0.0
+Puertas por tren Rancagua,4,E4,0.9,0.0,0.0
+Puertas por tren Rancagua,4,E4,1.0,0.1926,8.8
+Puertas por tren Rancagua,4,E4,1.1,0.9856,49.0
+Puertas por tren Rancagua,4,E4,1.2,4.5309,245.1
+Puertas por tren Rancagua,4,E4,1.3,11.9512,700.4
+Puertas por tren Rancagua,4,E4,1.4,21.4276,1350.5
+Puertas por tren Rancagua,4,E4,1.5,33.7232,2277.1
+Puertas por tren Rancagua,8,Base,0.4,0.0,0.0
+Puertas por tren Rancagua,8,Base,0.5,0.0,0.0
+Puertas por tren Rancagua,8,Base,0.6,0.2445,6.7
+Puertas por tren Rancagua,8,Base,0.7,3.984,125.6
+Puertas por tren Rancagua,8,Base,0.8,9.0216,324.8
+Puertas por tren Rancagua,8,Base,0.9,15.5381,630.3
+Puertas por tren Rancagua,8,E4,0.8,0.0,0.0
+Puertas por tren Rancagua,8,E4,0.9,0.0,0.0
+Puertas por tren Rancagua,8,E4,1.0,0.1926,8.8
+Puertas por tren Rancagua,8,E4,1.1,0.9935,49.4
+Puertas por tren Rancagua,8,E4,1.2,4.518,244.4
+Puertas por tren Rancagua,8,E4,1.3,11.9685,701.4
+Puertas por tren Rancagua,8,E4,1.4,21.4363,1351.0
+Puertas por tren Rancagua,8,E4,1.5,33.7833,2281.2
+Perfil de demanda,más plano,Base,0.4,0.0,0.0
+Perfil de demanda,más plano,Base,0.5,0.0,0.0
+Perfil de demanda,más plano,Base,0.6,0.0,0.0
+Perfil de demanda,más plano,Base,0.7,1.5243,48.3
+Perfil de demanda,más plano,Base,0.8,7.7567,280.3
+Perfil de demanda,más plano,Base,0.9,14.7071,596.9
+Perfil de demanda,más plano,E4,0.8,0.0027,0.1
+Perfil de demanda,más plano,E4,0.9,1.4486,58.8
+Perfil de demanda,más plano,E4,1.0,3.4873,157.4
+Perfil de demanda,más plano,E4,1.1,4.4949,222.4
+Perfil de demanda,más plano,E4,1.2,7.6265,412.3
+Perfil de demanda,más plano,E4,1.3,13.0436,765.0
+Perfil de demanda,más plano,E4,1.4,23.0498,1454.8
+Perfil de demanda,más plano,E4,1.5,31.8654,2150.6
+Perfil de demanda,más marcado,Base,0.4,0.0,0.0
+Perfil de demanda,más marcado,Base,0.5,0.0829,1.9
+Perfil de demanda,más marcado,Base,0.6,3.862,104.6
+Perfil de demanda,más marcado,Base,0.7,7.5195,238.5
+Perfil de demanda,más marcado,Base,0.8,13.5837,489.3
+Perfil de demanda,más marcado,Base,0.9,20.5583,833.5
+Perfil de demanda,más marcado,E4,0.8,0.0,0.0
+Perfil de demanda,más marcado,E4,0.9,0.0246,1.0
+Perfil de demanda,más marcado,E4,1.0,1.2479,56.4
+Perfil de demanda,más marcado,E4,1.1,4.3853,217.2
+Perfil de demanda,más marcado,E4,1.2,11.7012,632.7
+Perfil de demanda,más marcado,E4,1.3,24.5633,1439.1
+Perfil de demanda,más marcado,E4,1.4,41.204,2596.8
+Perfil de demanda,más marcado,E4,1.5,49.8851,3369.6
+Fracción que recarga f,3 %,Base,0.4,0.0,0.0
+Fracción que recarga f,3 %,Base,0.5,0.0,0.0
+Fracción que recarga f,3 %,Base,0.6,0.429,11.7
+Fracción que recarga f,3 %,Base,0.7,3.6818,116.3
+Fracción que recarga f,3 %,Base,0.8,9.061,326.6
+Fracción que recarga f,3 %,Base,0.9,15.7867,638.8
+Fracción que recarga f,3 %,E4,0.8,0.0,0.0
+Fracción que recarga f,3 %,E4,0.9,0.0,0.0
+Fracción que recarga f,3 %,E4,1.0,0.101,4.6
+Fracción que recarga f,3 %,E4,1.1,1.0021,50.0
+Fracción que recarga f,3 %,E4,1.2,4.3262,234.2
+Fracción que recarga f,3 %,E4,1.3,11.8916,697.3
+Fracción que recarga f,3 %,E4,1.4,22.5399,1422.4
+Fracción que recarga f,3 %,E4,1.5,34.4183,2325.7
+Fracción que recarga f,5 %,Base,0.4,0.0,0.0
+Fracción que recarga f,5 %,Base,0.5,0.0,0.0
+Fracción que recarga f,5 %,Base,0.6,0.2822,7.7
+Fracción que recarga f,5 %,Base,0.7,3.8721,122.2
+Fracción que recarga f,5 %,Base,0.8,9.0435,326.2
+Fracción que recarga f,5 %,Base,0.9,15.6178,633.7
+Fracción que recarga f,5 %,E4,0.8,0.0,0.0
+Fracción que recarga f,5 %,E4,0.9,0.0,0.0
+Fracción que recarga f,5 %,E4,1.0,0.1995,9.1
+Fracción que recarga f,5 %,E4,1.1,0.9598,47.8
+Fracción que recarga f,5 %,E4,1.2,4.2747,231.4
+Fracción que recarga f,5 %,E4,1.3,11.8652,694.4
+Fracción que recarga f,5 %,E4,1.4,21.9735,1386.3
+Fracción que recarga f,5 %,E4,1.5,33.7046,2278.2
+Valor del tiempo,$2.000/h,Base,0.4,0.0,0.0
+Valor del tiempo,$2.000/h,Base,0.5,0.0,0.0
+Valor del tiempo,$2.000/h,Base,0.6,0.2591,7.1
+Valor del tiempo,$2.000/h,Base,0.7,3.9778,125.4
+Valor del tiempo,$2.000/h,Base,0.8,9.0498,325.8
+Valor del tiempo,$2.000/h,Base,0.9,15.4945,628.5
+Valor del tiempo,$2.000/h,E4,0.8,0.0,0.0
+Valor del tiempo,$2.000/h,E4,0.9,0.0,0.0
+Valor del tiempo,$2.000/h,E4,1.0,0.1926,8.8
+Valor del tiempo,$2.000/h,E4,1.1,0.9936,49.4
+Valor del tiempo,$2.000/h,E4,1.2,4.5125,244.1
+Valor del tiempo,$2.000/h,E4,1.3,11.9656,701.2
+Valor del tiempo,$2.000/h,E4,1.4,21.4615,1352.6
+Valor del tiempo,$2.000/h,E4,1.5,33.8074,2282.8
+Valor del tiempo,$5.000/h,Base,0.4,0.0,0.0
+Valor del tiempo,$5.000/h,Base,0.5,0.0,0.0
+Valor del tiempo,$5.000/h,Base,0.6,0.2591,7.1
+Valor del tiempo,$5.000/h,Base,0.7,3.9778,125.4
+Valor del tiempo,$5.000/h,Base,0.8,9.0498,325.8
+Valor del tiempo,$5.000/h,Base,0.9,15.4945,628.5
+Valor del tiempo,$5.000/h,E4,0.8,0.0,0.0
+Valor del tiempo,$5.000/h,E4,0.9,0.0,0.0
+Valor del tiempo,$5.000/h,E4,1.0,0.1926,8.8
+Valor del tiempo,$5.000/h,E4,1.1,0.9936,49.4
+Valor del tiempo,$5.000/h,E4,1.2,4.5125,244.1
+Valor del tiempo,$5.000/h,E4,1.3,11.9656,701.2
+Valor del tiempo,$5.000/h,E4,1.4,21.4615,1352.6
+Valor del tiempo,$5.000/h,E4,1.5,33.8074,2282.8

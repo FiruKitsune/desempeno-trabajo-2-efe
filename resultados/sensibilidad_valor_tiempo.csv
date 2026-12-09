@@ -1,0 +1,7 @@
+multiplicador,escenario_menor_costo_total,valor_tiempo_desde,valor_tiempo_hasta
+1.0,Base,0,2150
+1.0,E4,2160,17780
+1.0,E6b,17790,20000 o más
+1.2,Base,0,1180
+1.2,E4,1190,11260
+1.2,E6b,11270,20000 o más

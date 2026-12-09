@@ -179,3 +179,5 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+# Punto de control de src/sensibilidad.py (se borra al terminar)
+.control_sensibilidad/

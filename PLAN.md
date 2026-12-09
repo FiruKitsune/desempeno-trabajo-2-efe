@@ -504,14 +504,29 @@ elegir. Si M3 no se paga con la espera ahorrada, se defiende por capacidad (secc
 **Umbral del valor del tiempo [C]** (barrido sobre los resultados de `escenarios_resumen.csv`, sin re-simular):
 E4 es el de menor costo total entre $2.170 y $17.790/h con ×1,0 (y entre $1.220 y $11.270/h con ×1,2). Bajo
 $2.170/h gana E1 y bajo $1.720/h la base. Desde el supuesto de $3.000/h, el valor del tiempo tendría que bajar un 28 % para cambiar la recomendación.
+La simulación de la sección 8.6 lo confirma: con $2.000/h gana la base y con $5.000/h sigue E4, con un ahorro de
+$2,00 M/día frente a hoy. Con ×1,2 manda E6a en ambos casos.
 
-### 8.6 Sensibilidad de los supuestos de colas (programada, pendiente de ejecutar)
+### 8.6 Sensibilidad de los supuestos de colas [C]
 
-`src/sensibilidad.py` mueve un supuesto [S] a la vez (*g* 5–20 %, validación ±50 %, torniquetes Nos 4–8, puertas
-4–8, perfil de demanda más plano o más marcado, *f* 3–5 %, valor del tiempo $2.000–$5.000) sobre Base, E3, E4, E5,
-E6a y E6b, y revisa si cambian el cuello de botella, el límite del tren, el ranking por costo total y la
-recomendación. Requiere ≈ 4.000 réplicas (~15 min con la CPU al 100 %); el primer intento apagó el equipo, así que
-queda fuera de `ejecutar_todo.py` salvo con `SIM_SENSIBILIDAD=1` y conviene correrlo con `SIM_PROCESOS=4`.
+`src/sensibilidad.py` mueve un supuesto [S] a la vez y deja los demás en su valor actual. Los rangos son: *g* 5–20 %,
+validación ±50 %, torniquetes del Nos 4–8, puertas 4–8, perfil de demanda más plano (peak 1,11 × la media) o más
+marcado (1,57 ×) con la misma demanda total, *f* 3–5 % y valor del tiempo $2.000–$5.000/h. Simula Base, E3, E4, E5,
+E6a y E6b (×1,0 y ×1,2, 30 réplicas) y el límite del tren de hoy y de E4 (10 réplicas por punto). Son ≈ 6.500
+réplicas: 25 min con `SIM_PROCESOS=6`. Guarda un punto de control por variante, así que una corrida cortada sigue
+desde donde quedó.
+
+| Pregunta | Resultado |
+|---|---|
+| ¿Cambia el cuello de botella? | **No**, con ningún supuesto. Siempre es el tren a Rancagua (índice 22–26 hoy; 5–13 en E4 con ×1,2). La boletería, segunda, pasa su umbral con *f* = 5 % (Wq 20,5 min) o con el peak más marcado (12,5 min). |
+| ¿Cambia el límite del tren? | **Solo con el perfil de demanda:** hoy 0,52–0,67 (0,62 actual); con E4 0,87–0,98 (1,10 actual). Con otro perfil, E4 deja abajo 1,6–3,3 % ya con ×1,0. *g* lo mueve a 1,06–1,08 (dentro de la tolerancia de 0,05). |
+| ¿Cambia el ranking por costo total? | El primer lugar solo cambia con *f* = 3 % (E3) y con $2.000/h (Base). Los demás cambios son intercambios entre E3 y E5 o entre E6a y E6b, separados por menos de $0,15 M/día. |
+| ¿Cambia la recomendación? | Con ×1,2, **E6a no cambia con ningún supuesto**. Hoy, E4 cambia a E3 si *f* < ≈ 3,4 % (la salida de 19:20 se mantiene, sin los boleteros extra) y a la base si el tiempo vale < $2.170/h. |
+
+**Conclusión:** importan el **perfil de demanda** (límite del tren y momento de pasar a E6a), *f* (E3 o E4) y el
+valor del tiempo (si la salida de 19:20 se paga en costo total). No importan, en el rango probado, la validación,
+los torniquetes del Nos, las puertas por tren ni *g*. El dato de terreno más útil es un conteo de pasajeros por
+media hora en la punta (sección 9).
 
 ---
 
@@ -571,6 +586,6 @@ salida de 19:20 se paga?, ¿qué pasa si el costo por tren-km es mayor?
 | 5 | ✅ Pruebas de carga, comparación con fórmulas, escenarios ×1,0 y ×1,2, economía |
 | 6 | ✅ Gráficos, comando único, README |
 | 6b | ✅ Límite del tren en pax/min (×0,5–×0,8), escenario E6, revisión de idioma |
-| 6c | Sensibilidad de supuestos [S]: ✅ código y umbral del valor del tiempo; ⏳ falta ejecutar `sensibilidad.py` |
+| 6c | ✅ Sensibilidad de supuestos [S] ejecutada (README 7.6, sección 8.6): las conclusiones resisten; importan el perfil de demanda, *f* y el valor del tiempo |
 | 7 | Presentación UTEM (sección 11) y ensayo — se hace al final, con el código y los resultados cerrados |
 | 8 | Opcional: datos de terreno de la sección 9 para afinar supuestos |
