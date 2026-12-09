@@ -20,6 +20,7 @@ cortas) no se registra. Los próximos prompts están planificados en `prompts/pl
 | 3 | 2026-12-08 | Implementación y caso base | Código CIW (parámetros, modelo, simulación), validación M/M/3, calibración de la boletería (f = 4,0 %) y caso base con 30 réplicas |
 | 4 | 2026-12-08 | Pruebas de carga, mejoras y economía | Límites de carga, M/M/2 vs simulación, escenarios E1–E5 (×1,0 y ×1,2), economía, gráficos UTEM, comando único y README; recomienda E4 |
 | 5 | 2026-12-08 | Ajustes finales | Límite del tren en pax/min (prueba de carga desde ×0,5), escenario E6 (unidad doble o salidas extra) con su economía, revisión de idioma; recomienda E4 hoy y E6a al crecer la demanda |
+| 6 | 2026-12-09 | Sensibilidad de supuestos | `sensibilidad.py` (un supuesto [S] a la vez) y gráfico tornado programados; umbral del valor del tiempo (E4 conviene desde $2.170/h). La simulación completa no se pudo ejecutar: el equipo se apagó por exigencia de CPU |
 
 ---
 
@@ -440,3 +441,60 @@ los torniquetes cerca de λ≈65.
 **Archivos:** `src/modelo.py`, `src/parametros.py`, `src/simulacion.py`, `src/escenarios.py`,
 `src/pruebas_carga.py`, `src/economia.py`, `src/graficos.py`, `resultados/*.csv`, `resultados/*.png`,
 `resultados/ejecucion.txt`, `README.md`, `PLAN.md`, `prompts/registro-prompts.md`.
+
+---
+
+## 6 · 2026-12-09 · Sensibilidad de los supuestos [S]
+
+**Prompt:**
+> Sigue con PLAN.md. Ahora quiero comprobar que las conclusiones no dependen de los supuestos marcados como [S].
+>
+> 1. Haz un análisis de sensibilidad (30 réplicas por punto, demanda actual y ×1,2, caso base y E4) moviendo un supuesto a la vez:
+>    * fracción con tarjeta bancaria *g*: 5 %, 10 %, 20 %;
+>    * tiempos de validación en torniquete: −50 % y +50 %;
+>    * torniquetes del Nos: 4, 6 y 8;
+>    * puertas por tren: 4 y 8 en Rancagua;
+>    * perfil de demanda: un peak más plano y uno más marcado que el actual, con la misma demanda total;
+>    * fracción que recarga *f*: 3 % y 5 %;
+>    * valor del tiempo: $2.000 y $5.000/h (solo en la economía).
+> 2. Para cada uno informa si cambia: el cuello de botella principal, el límite de carga del tren a Rancagua, el ranking de escenarios por costo total y la recomendación (E4 hoy, E6a con ×1,2).
+> 3. Guarda las tablas en `resultados/`, agrega un gráfico tipo tornado con colores UTEM y súmalo a `ejecutar_todo.py`.
+> 4. Agrega una sección de sensibilidad al README y a PLAN.md, y anota en cada supuesto [S] de `parametros.py` hasta dónde se puede mover sin que cambie la recomendación.
+>
+> Ejecuta todo, corrige errores y muéstrame un resumen: qué supuestos importan y cuáles no. Registra este prompt en el registro y commitea sin hacer push.
+
+**Qué hizo el agente:**
+- `modelo.py`: la configuración del escenario puede traer `factor_validacion` (escala los tres tiempos de validación)
+  y `puertas_rancagua`; sin esas claves usa los valores de `parametros.py` tal cual.
+- `parametros.py`: `tasas_por_bloque` acepta otros pesos por bloque (misma demanda total, distinto peak).
+- `economia.py`: `costos_operacion` acepta la fracción bancaria (la comisión cambia con *g*).
+- Se comprobó que estos cambios no alteran nada: con los valores actuales, `caso_base.py`, `escenarios.py` y
+  `economia.py` reprodujeron los CSV commiteados sin una sola diferencia.
+- `sensibilidad.py` (nuevo): 15 variantes (referencia + 2 niveles de cada supuesto). Para cada una simula Base, E3,
+  E4, E5, E6a y E6b con ×1,0 y ×1,2 (30 réplicas) y el límite del tren de Base (m = 0,4–0,9) y de E4 (m = 0,8–1,5)
+  con 10 réplicas por punto. Informa el cuello de botella (índice = indicador / umbral de `pruebas_carga.py`), el
+  límite interpolado, el ranking por costo total, la recomendación con la regla del README y si cada uno cambia.
+  Escribe `sensibilidad_resumen.csv`, `_detalle.csv`, `_limite.csv` y `_valor_tiempo.csv`.
+- `graficos.py`: `09_sensibilidad.png`, tornado del límite del tren y del ahorro de E4 frente a hoy. Si todavía no
+  existe el CSV, se omite sin error.
+- `ejecutar_todo.py`: la sensibilidad es un paso opcional (`SIM_SENSIBILIDAD=1`).
+- **Umbral del valor del tiempo** (sin re-simular, sobre `escenarios_resumen.csv`, porque el costo total es lineal en
+  el valor del tiempo): con ×1,0 gana la base hasta $1.720/h, E1 hasta $2.170/h, **E4 entre $2.170 y $17.790/h** y
+  E6b desde ahí; con ×1,2, E4 entre $1.220 y $11.270/h. Anotado en README 7.6, PLAN.md 8.5 y `parametros.py`.
+- README (7.6, estructura y limitaciones), PLAN.md (8.5, 8.6 y paso 6c), `prompts/plan-prompts.md`.
+
+**Errores y problemas:**
+- La simulación completa (≈ 4.000 réplicas en 11 procesos) se lanzó tres veces y no terminó: el computador se apagó
+  por la exigencia sostenida de CPU. Por indicación del usuario no se volvió a ejecutar; se deja el código listo y
+  documentado, y los resultados de colas quedan pendientes.
+
+**Decisiones:**
+- Se simulan 6 escenarios y no solo Base y E4 porque el ranking y la regla de recomendación (E6a con ×1,2) los
+  necesitan. E1 y E2 quedan fuera de la re-simulación porque no tocan el itinerario.
+- Con la campaña bancaria (E2, E5) la meta de 25 % no se mueve con *g*, y *f* baja a la mitad, igual que hoy.
+- Se informa que el límite "cambia" si se mueve más de 0,05 veces la demanda (media celda de la grilla).
+- La sensibilidad no corre por defecto para no exigir el equipo; con `SIM_PROCESOS=4` da los mismos números con
+  menos carga.
+
+**Archivos:** `src/sensibilidad.py`, `src/modelo.py`, `src/parametros.py`, `src/economia.py`, `src/graficos.py`,
+`src/ejecutar_todo.py`, `README.md`, `PLAN.md`, `prompts/registro-prompts.md`, `prompts/plan-prompts.md`.

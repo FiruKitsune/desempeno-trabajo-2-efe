@@ -501,6 +501,18 @@ tiempo total medio (simulado) × valor del tiempo (~$3.000/h [S]; fuente a citar
 despreciable (observado). Se muestran el margen diario y cuánto cambia con cada mejora, y el costo total para
 elegir. Si M3 no se paga con la espera ahorrada, se defiende por capacidad (sección 4.4).
 
+**Umbral del valor del tiempo [C]** (barrido sobre los resultados de `escenarios_resumen.csv`, sin re-simular):
+E4 es el de menor costo total entre $2.170 y $17.790/h con ×1,0 (y entre $1.220 y $11.270/h con ×1,2). Bajo
+$2.170/h gana E1 y bajo $1.720/h la base. Desde el supuesto de $3.000/h, el valor del tiempo tendría que bajar un 28 % para cambiar la recomendación.
+
+### 8.6 Sensibilidad de los supuestos de colas (programada, pendiente de ejecutar)
+
+`src/sensibilidad.py` mueve un supuesto [S] a la vez (*g* 5–20 %, validación ±50 %, torniquetes Nos 4–8, puertas
+4–8, perfil de demanda más plano o más marcado, *f* 3–5 %, valor del tiempo $2.000–$5.000) sobre Base, E3, E4, E5,
+E6a y E6b, y revisa si cambian el cuello de botella, el límite del tren, el ranking por costo total y la
+recomendación. Requiere ≈ 4.000 réplicas (~15 min con la CPU al 100 %); el primer intento apagó el equipo, así que
+queda fuera de `ejecutar_todo.py` salvo con `SIM_SENSIBILIDAD=1` y conviene correrlo con `SIM_PROCESOS=4`.
+
 ---
 
 ## 9. Datos del integrante que viaja a diario
@@ -559,5 +571,6 @@ salida de 19:20 se paga?, ¿qué pasa si el costo por tren-km es mayor?
 | 5 | ✅ Pruebas de carga, comparación con fórmulas, escenarios ×1,0 y ×1,2, economía |
 | 6 | ✅ Gráficos, comando único, README |
 | 6b | ✅ Límite del tren en pax/min (×0,5–×0,8), escenario E6, revisión de idioma |
+| 6c | Sensibilidad de supuestos [S]: ✅ código y umbral del valor del tiempo; ⏳ falta ejecutar `sensibilidad.py` |
 | 7 | Presentación UTEM (sección 11) y ensayo — se hace al final, con el código y los resultados cerrados |
 | 8 | Opcional: datos de terreno de la sección 9 para afinar supuestos |

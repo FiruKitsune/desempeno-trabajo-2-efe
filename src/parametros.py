@@ -61,14 +61,15 @@ BLOQUES_FIN = [30.0, 60.0, 90.0, 120.0, 150.0, 180.0, 210.0]   # 17:30, 18:00, .
 PESOS_BLOQUES = [0.7, 0.9, 1.1, 1.4, 1.4, 1.0, 0.7]            # 17:00 (calentamiento) ... 20:00
 
 
-def tasas_por_bloque(pax_punta):
+def tasas_por_bloque(pax_punta, pesos=PESOS_BLOQUES):
     """λ de cada bloque (pax/min) = pax de la punta × peso / Σ pesos medidos / 30 min.
 
     Σ pesos medidos = pesos de 17:30 a 20:30 (sin el bloque de calentamiento) = 6,5.
     El bloque de calentamiento usa el mismo factor, así que su tasa también queda definida.
+    Con otros `pesos` (sensibilidad.py) la demanda total de la punta no cambia: solo cambia cómo se reparte.
     """
-    suma_medida = sum(PESOS_BLOQUES[1:])
-    return [pax_punta * w / suma_medida / 30.0 for w in PESOS_BLOQUES]
+    suma_medida = sum(pesos[1:])
+    return [pax_punta * w / suma_medida / 30.0 for w in pesos]
 
 
 LAMBDA_RANCAGUA = tasas_por_bloque(PAX_PUNTA_RANCAGUA)  # [C] 16,2 · 20,8 · 25,4 · 32,3 · 32,3 · 23,1 · 16,2
@@ -191,6 +192,10 @@ MANTENCION_EQUIPOS = 0.10            # [S] fracción del valor del equipo por a�
 DIAS_ANIO = 365
 VALOR_TIEMPO_HORA = 3_000            # [S] valor del tiempo de espera ($/h). Fuente a citar:
                                      #     MDSF, Precios Sociales 2025, Tabla 2.1
+                                     # Rango sin que cambie la recomendación (E4 = menor costo total):
+                                     # $2.170–$17.790/h con ×1,0; $1.220–$11.270/h con ×1,2 (README 7.6).
+# Los demás supuestos [S] de colas (g, validación, torniquetes Nos, puertas, perfil, f) se mueven en
+# src/sensibilidad.py; su rango sin cambio de recomendación se anota aquí cuando se ejecute.
 COMISION_BANCARIA = 0.015            # [S] comisión del adquirente sobre la tarifa pagada con tarjeta bancaria
 
 # ---------------------------------------------------------------------------

@@ -40,8 +40,12 @@ def leer_resumen():
     return filas
 
 
-def costos_operacion(escenario, multiplicador, costo_tren_km=P.COSTO_TREN_KM):
-    """Desglose del costo diario de operación ($/día) de un escenario."""
+def costos_operacion(escenario, multiplicador, costo_tren_km=P.COSTO_TREN_KM, fraccion_bancaria=P.FRACCION_BANCARIA):
+    """Desglose del costo diario de operación ($/día) de un escenario.
+
+    `fraccion_bancaria`: quién paga con tarjeta bancaria sin campaña (sensibilidad.py la mueve); con la
+    campaña (E2, E5) la meta del 25 % no cambia.
+    """
     pax_dia = P.PAX_DIA_RANCAGUA * multiplicador
     cambios = E.CAMBIOS[escenario]
     viajes = P.VIAJES_DIA + P.VIAJES_POR_SALIDA * len(cambios.get("salidas", []))
@@ -54,7 +58,7 @@ def costos_operacion(escenario, multiplicador, costo_tren_km=P.COSTO_TREN_KM):
     otros = P.OTRO_PERSONAL * P.COSTO_OTRO_PERSONAL_MES / P.DIAS_MES
     equipos = ((P.N_TORNIQUETES_LINEA * P.COSTO_TORNIQUETE + P.PUESTOS_BOLETERIA * P.COSTO_PUESTO_BOLETERIA)
                * (1 / P.VIDA_UTIL_EQUIPOS + P.MANTENCION_EQUIPOS) / P.DIAS_ANIO)
-    bancaria = P.FRACCION_BANCARIA_E2 if cambios.get("bancaria") else P.FRACCION_BANCARIA
+    bancaria = P.FRACCION_BANCARIA_E2 if cambios.get("bancaria") else fraccion_bancaria
     comision = pax_dia * bancaria * TARIFA * P.COMISION_BANCARIA
     campana = P.COSTO_CAMPANA_E2 / P.DIAS_HABILES_ANIO if cambios.get("bancaria") else 0.0
     partes = {"costo_trenes": trenes, "costo_boleteros": boleteros + extra_e1, "costo_otro_personal": otros,

@@ -8,8 +8,10 @@
     06_comparacion_formulas.png fila de boletería: simulación vs M/M/2 bloque a bloque
     07_escenarios.png           comparación de escenarios (×1,0 y ×1,2)
     08_economia.png             costos incrementales y sensibilidad del margen
+    09_sensibilidad.png         tornado: límite del tren y ahorro de E4 al mover cada supuesto [S]
 
-Lee los CSV que generan caso_base.py, pruebas_carga.py, comparacion_formulas.py, escenarios.py y economia.py.
+Lee los CSV que generan caso_base.py, pruebas_carga.py, comparacion_formulas.py, escenarios.py, economia.py
+y sensibilidad.py.
 """
 import csv
 import os
@@ -377,9 +379,60 @@ def economia():
     return guardar(fig, "08_economia.png")
 
 
+def sensibilidad():
+    """Tornado: cuánto se mueven el límite del tren y el ahorro de E4 al mover cada supuesto [S]."""
+    if not os.path.exists(os.path.join(S.RESULTADOS, "sensibilidad_resumen.csv")):
+        return "09_sensibilidad.png omitido: falta resultados/sensibilidad_resumen.csv (correr src/sensibilidad.py)"
+    filas = leer("sensibilidad_resumen.csv")
+    ref, otros = filas[0], filas[1:]
+    supuestos = list(dict.fromkeys(f["supuesto"] for f in otros))
+    fig, ejes = plt.subplots(1, 2, figsize=(18, 7.2))
+    paneles = (
+        ("limite_tren_base_m", "limite_tren_base", 1.0, "Límite del tren a Rancagua, caso actual\n(× demanda actual, ≥ 1 % queda abajo)"),
+        ("ahorro_E4_vs_base_x1", None, 1e6, "Ahorro de E4 frente a hoy en costo total\n(millones $/día, demanda actual)"),
+    )
+    for ax, (clave, texto_clave, escala, titulo) in zip(ejes, paneles):
+        x_ref = ref[clave] / escala
+        datos = []
+        for s in supuestos:
+            niveles = [f for f in otros if f["supuesto"] == s]
+            valores = [(f["nivel"], f[clave] / escala if isinstance(f[clave], float) else None,
+                        f[texto_clave] if texto_clave else "") for f in niveles]
+            rango = max([abs(v - x_ref) for _, v, _ in valores if v is not None] + [0.0])
+            datos.append((s, valores, rango))
+        datos.sort(key=lambda d: d[2])                     # el que más mueve queda arriba
+        todos = [v for _, valores, _ in datos for _, v, _ in valores if v is not None] + [x_ref]
+        ancho = max(todos) - min(todos) or 1.0
+        for i, (s, valores, rango) in enumerate(datos):
+            if rango < 1e-9:
+                ax.text(x_ref + 0.02 * ancho, i, "no cambia", va="center", fontsize=10, color=GRIS)
+                continue
+            for j, (nivel, v, texto) in enumerate(valores):
+                if v is None:
+                    ax.text(x_ref, i + (0.18 if j else -0.18), f"{nivel}: {texto}", va="center", fontsize=10)
+                    continue
+                ax.barh(i, v - x_ref, left=x_ref, height=0.62, color=(AZUL, VERDE)[j], alpha=0.9)
+                derecha = v >= x_ref
+                ax.text(v + (0.015 if derecha else -0.015) * ancho, i, f"{nivel}: {num(v, 2)}", va="center",
+                        ha="left" if derecha else "right", fontsize=10)
+        ax.axvline(x_ref, color=OSCURO, lw=1.5)
+        ax.set_yticks(range(len(datos)), [d[0] for d in datos], fontsize=11.5)
+        ax.set_xlim(min(todos) - 0.45 * ancho, max(todos) + 0.45 * ancho)
+        ax.xaxis.set_major_formatter(coma(2))
+        ax.set_title(titulo, fontsize=14)
+        ax.text(x_ref, len(datos) - 0.35, f"actual {num(x_ref, 2)}", ha="center", fontsize=10.5, color=OSCURO)
+        if clave.startswith("ahorro") and min(todos) < 0 < max(todos) + 0.45 * ancho:
+            ax.axvline(0, color=ROJO, ls=":", lw=1.5)
+            ax.text(0, -0.85, "bajo 0: hoy cuesta menos que E4", color=ROJO, ha="center", fontsize=10)
+    fig.suptitle("Sensibilidad: se mueve un supuesto [S] a la vez (azul = nivel bajo, verde = nivel alto)",
+                 fontsize=16, fontweight="bold", x=0.01, ha="left")
+    fig.tight_layout()
+    return guardar(fig, "09_sensibilidad.png")
+
+
 def main():
     for funcion in (red_colas, base_estaciones, base_trenes, prueba_carga, limites_escenarios,
-                    comparacion_formulas, escenarios, economia):
+                    comparacion_formulas, escenarios, economia, sensibilidad):
         print("Guardado", funcion())
 
 

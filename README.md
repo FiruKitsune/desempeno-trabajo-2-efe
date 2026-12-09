@@ -61,7 +61,8 @@ trabajo-2-efe/
 │   ├── comparacion_formulas.py    boletería: M/M/2 y M/G/2 vs simulación
 │   ├── escenarios.py              Base y E1–E6b, demanda ×1,0 y ×1,2 (30 réplicas)
 │   ├── pruebas_carga.py           demanda ×0,5–×2,0 (10 réplicas por punto), límites de saturación
-│   ├── economia.py                ingresos, costos, margen, costo de espera, sensibilidad
+│   ├── economia.py                ingresos, costos, margen, costo de espera, sensibilidad al tren-km
+│   ├── sensibilidad.py            un supuesto [S] a la vez (opcional, ~15 min)
 │   ├── graficos.py                figuras PNG con colores UTEM
 │   └── ejecutar_todo.py           comando único de reproducción
 ├── resultados/                    CSV, PNG y ejecucion.txt (generados)
@@ -388,6 +389,44 @@ Con demanda ×1,2 (ingresos $79,38 M/día):
 
   Con el supuesto de $9.000, la holgura es de ≈ 45 % en la base y de ≈ 33 % en E6b.
 
+### 7.6 Sensibilidad a los supuestos [S]
+
+**Valor del tiempo (calculado con los resultados de la sección 7.5).** El costo total es lineal en el valor del
+tiempo, así que se puede barrer sin volver a simular. Escenario de menor costo total según el valor del tiempo:
+
+| Demanda | Hasta $1.720/h | $1.720–$2.170/h | **$2.170–$17.790/h** | Desde $17.790/h |
+|---|---|---|---|---|
+| ×1,0 | Base | E1 | **E4** | E6b |
+
+| Demanda | Hasta $670/h | $670–$1.220/h | **$1.220–$11.270/h** | Desde $11.270/h |
+|---|---|---|---|---|
+| ×1,2 | Base | E1 | **E4** | E6b |
+
+La recomendación (E4) se mantiene mientras el valor del tiempo sea **al menos $2.170/h**. Con el supuesto de
+$3.000/h, el valor del tiempo tendría que bajar un 28 % para que cambie. Si el valor real fuera menor, la salida de las 19:20 no se pagaría solo con
+el tiempo ahorrado y convendría E1 (abrir las 4 boleterías), aunque E1 sigue dejando ≈ 1.000 pasajeros abajo: E3/E4
+se justificarían igual por capacidad.
+
+**Resto de los supuestos (código listo, pendiente de ejecutar).** `src/sensibilidad.py` mueve un supuesto a la vez
+y vuelve a simular Base, E3, E4, E5, E6a y E6b (×1,0 y ×1,2, 30 réplicas) y el límite del tren (10 réplicas por
+punto):
+
+| Supuesto | Actual | Niveles |
+|---|---|---|
+| Tarjeta bancaria *g* | 10 % | 5 % y 20 % |
+| Tiempos de validación en torniquete | 1–5 s / 2–7 s | −50 % y +50 % |
+| Torniquetes del Nos | 6 | 4 y 8 |
+| Puertas por tren a Rancagua | 6 | 4 y 8 |
+| Perfil de demanda (peak / media) | 1,29 | 1,11 (más plano) y 1,57 (más marcado), misma demanda total |
+| Fracción que recarga *f* | 4,0 % | 3 % y 5 % |
+| Valor del tiempo | $3.000/h | $2.000 y $5.000/h |
+
+Para cada nivel informa si cambian el cuello de botella principal, el límite del tren a Rancagua, el ranking de
+escenarios por costo total y la recomendación, y dibuja un gráfico tornado (`resultados/09_sensibilidad.png`). Son
+≈ 4.000 réplicas (~15 min con la CPU al 100 %), por eso no corre por defecto: `python src/sensibilidad.py` o
+`SIM_SENSIBILIDAD=1 python src/ejecutar_todo.py`. En un equipo que se calienta, `SIM_PROCESOS=4` reparte menos
+carga y da los mismos números.
+
 ---
 
 ## 8. Conclusiones y recomendación
@@ -438,7 +477,9 @@ Con demanda ×1,2 (ingresos $79,38 M/día):
 - E6a supone que EFE tiene unidades de reserva para acoplar en la punta (no se cobra material rodante nuevo), que
   el andén admite trenes dobles y que la unidad acoplada cuesta el 80 % del tren-km. E6b supone que hay surcos
   disponibles para tres salidas más en la punta.
-- El costo de espera usa un valor del tiempo único y solo la punta tarde; la mañana se toma como despreciable.
+- El costo de espera usa un valor del tiempo único y solo la punta tarde; la mañana se toma como despreciable. La
+  recomendación E4 requiere un valor del tiempo de al menos $2.170/h (sección 7.6).
+- La sensibilidad de los supuestos de colas (sección 7.6) está programada pero todavía no se ejecuta.
 - El tren Nos solo entra en la simulación y en el costo de espera; no se evalúa económicamente.
 
 ---

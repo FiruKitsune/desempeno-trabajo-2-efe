@@ -10,12 +10,19 @@ Pasos, en orden:
     4. comparacion_formulas  boletería: M/M/2 vs simulación
     5. escenarios            base y E1–E5, demanda ×1,0 y ×1,2 (30 réplicas)
     6. pruebas_carga         demanda ×0,8 a ×2,0 en todos los escenarios (10 réplicas por punto)
-    7. economia              margen, costo de espera, costo total y sensibilidad
-    8. graficos              PNG para la presentación
+    7. economia              margen, costo de espera, costo total y sensibilidad al costo por tren-km
+    8. sensibilidad          un supuesto [S] a la vez (OPCIONAL, ver abajo)
+    9. graficos              PNG para la presentación
+
+La sensibilidad es la parte más pesada (≈ 4.000 réplicas, ~15 min con 11 procesos y la CPU al 100 %), así que
+no corre por defecto. Para incluirla:  SIM_SENSIBILIDAD=1 python src/ejecutar_todo.py  (PowerShell:
+$env:SIM_SENSIBILIDAD=1). También se puede correr sola: python src/sensibilidad.py. En un equipo que se
+calienta conviene bajar los procesos, por ejemplo SIM_PROCESOS=4 (mismos números, solo demora más).
 
 Las réplicas corren en paralelo (todos los núcleos menos uno). SIM_PROCESOS=1 obliga a correr en serie
 (da los mismos números, solo demora más). Al final escribe resultados/ejecucion.txt con los tiempos.
 """
+import os
 import platform
 import sys
 import time
@@ -30,13 +37,17 @@ import economia
 import escenarios
 import graficos
 import pruebas_carga
+import sensibilidad
 import simulacion as S
 import validacion_mm3
 
 PASOS = [("Validación M/M/3", validacion_mm3.main), ("Calibración de la boletería", calibrar.main),
          ("Caso base", caso_base.main), ("Comparación con fórmulas", comparacion_formulas.main),
          ("Escenarios de mejora", escenarios.main), ("Pruebas de carga", pruebas_carga.main),
-         ("Economía", economia.main), ("Gráficos", graficos.main)]
+         ("Economía", economia.main)]
+if os.environ.get("SIM_SENSIBILIDAD") == "1":
+    PASOS.append(("Sensibilidad de supuestos", sensibilidad.main))
+PASOS.append(("Gráficos", graficos.main))
 
 
 def main():

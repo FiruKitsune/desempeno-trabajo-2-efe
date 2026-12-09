@@ -30,7 +30,7 @@ FECHA_LEJANA = 1e6   # fin del último turno de los andenes: así el Schedule nu
 # ---------------------------------------------------------------------------
 # Itinerarios y ventanas de puertas
 # ---------------------------------------------------------------------------
-def itinerario_rancagua(salidas, semilla, dobles=()):
+def itinerario_rancagua(salidas, semilla, dobles=(), puertas=P.PUERTAS_RANCAGUA):
     """Genera, para una réplica, la ventana de puertas abiertas de cada tren a Rancagua.
 
     Por tren k (en orden de salida):
@@ -49,6 +49,7 @@ def itinerario_rancagua(salidas, semilla, dobles=()):
     sus mismos sorteos y la comparación entre escenarios no se contamina con ruido.
 
     `dobles`: salidas que corren con unidad doble (2 × 717 pax y el doble de puertas), escenario E6.
+    `puertas`: puertas por unidad hacia el andén (supuesto [S]; se mueve en sensibilidad.py).
     """
     dobles = {round(d, 6) for d in dobles}
     trenes = []
@@ -63,7 +64,7 @@ def itinerario_rancagua(salidas, semilla, dobles=()):
         unidades = 2 if round(salida, 6) in dobles else 1
         trenes.append({"salida": salida, "en_anden": en_anden, "abre": abre,
                        "capacidad": unidades * P.CAPACIDAD_RANCAGUA,
-                       "puertas": unidades * P.PUERTAS_RANCAGUA})
+                       "puertas": unidades * puertas})
     return trenes
 
 
@@ -162,18 +163,26 @@ def construir_red(config, trenes_rancagua, trenes_nos):
     }
 
     # Servicio: CIW pide una distribución por clase y nodo, aunque la clase no pase por ese nodo.
+    # factor_validacion (sensibilidad.py) escala los tres tiempos de validación en torniquete; con 1,0
+    # se usan los valores de parametros.py tal cual.
+    factor = config.get("factor_validacion", 1.0)
+
+    def escalar(triangular):
+        return triangular if factor == 1.0 else tuple(factor * x for x in triangular)
+
+    validacion_efe = escalar(P.VALIDACION_TARJETA_EFE)
     boleteria = ciw.dists.Triangular(*P.SERVICIO_BOLETERIA)
     subir = ciw.dists.Uniform(*P.SUBIDA_POR_PUERTA)
-    bip = ciw.dists.Triangular(*P.VALIDACION_BIP)
+    bip = ciw.dists.Triangular(*escalar(P.VALIDACION_BIP))
 
     def servicio(validacion_rancagua):
         return [boleteria, ciw.dists.Triangular(*validacion_rancagua), subir, bip, subir]
 
     servicios = {
-        "Recarga": servicio(P.VALIDACION_TARJETA_EFE),     # recargó su tarjeta: valida como tarjeta EFE
-        "TarjetaEFE": servicio(P.VALIDACION_TARJETA_EFE),
-        "Bancaria": servicio(P.VALIDACION_BANCARIA),
-        "Nos": servicio(P.VALIDACION_TARJETA_EFE),         # no pasa por el nodo 2: valor de relleno
+        "Recarga": servicio(validacion_efe),               # recargó su tarjeta: valida como tarjeta EFE
+        "TarjetaEFE": servicio(validacion_efe),
+        "Bancaria": servicio(escalar(P.VALIDACION_BANCARIA)),
+        "Nos": servicio(validacion_efe),                   # no pasa por el nodo 2: valor de relleno
     }
 
     # Ruteo (matrices de float, no enteros): fila = nodo de origen, columna = nodo de destino.
@@ -190,7 +199,7 @@ def construir_red(config, trenes_rancagua, trenes_nos):
     servidores = [
         config["servidores_boleteria"],
         config["torniquetes_rancagua"],
-        schedule_andenes(trenes_rancagua, P.PUERTAS_RANCAGUA),
+        schedule_andenes(trenes_rancagua, config.get("puertas_rancagua", P.PUERTAS_RANCAGUA)),
         config["torniquetes_nos"],
         schedule_andenes(trenes_nos, P.PUERTAS_NOS),
     ]
@@ -208,7 +217,8 @@ def preparar_replica(config, replica):
       aunque cambie la demanda o la cantidad de servidores.
     """
     semilla = P.SEMILLA_BASE + replica
-    trenes_r = itinerario_rancagua(config["salidas_rancagua"], semilla, config.get("dobles_rancagua", ()))
+    trenes_r = itinerario_rancagua(config["salidas_rancagua"], semilla, config.get("dobles_rancagua", ()),
+                                   config.get("puertas_rancagua", P.PUERTAS_RANCAGUA))
     trenes_n = itinerario_nos()
     ciw.seed(semilla)
     red = construir_red(config, trenes_r, trenes_n)

@@ -18,7 +18,7 @@ aquí como hecho. Se pueden ajustar antes de usarlos.
 
 | # | Etapa | Estado |
 |---|---|---|
-| 6 | Sensibilidad de los supuestos | Pendiente |
+| 6 | Sensibilidad de los supuestos | Hecho en parte (registro #6): código listo y umbral del valor del tiempo; falta ejecutar `python src/sensibilidad.py` (~15 min, usar `SIM_PROCESOS=4`) |
 | 7 | Repositorio limpio y trazabilidad | Pendiente |
 | 8 | Datos de terreno (opcional) | Pendiente, depende de que alguien vaya a la estación |
 | 9 | Presentación UTEM y guion de defensa | Pendiente, va al final |
