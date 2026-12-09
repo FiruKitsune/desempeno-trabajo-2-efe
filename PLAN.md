@@ -544,7 +544,7 @@ Identidad visual UTEM. ~14–16 láminas, repartidas entre todos:
 tiempo total · 11. Pruebas de carga y límites · 12. Mejoras: antes/después (×1,0 y ×1,2) · 13. Economía: tarifa
 efectiva, margen, costo total · 14. **Evidencia de cumplimiento** (requisito ↔ lámina) · 15. Conclusiones y recomendación.
 
-Preguntas que hay que poder responder: ¿de dónde sale λ?, ¿por qué 3 % en boletería?, ¿por qué triangular?, ¿por
+Preguntas que hay que poder responder: ¿de dónde sale λ?, ¿por qué 4 % en boletería (y no el 3 % de la fórmula)?, ¿por qué triangular?, ¿por
 qué la ventana es aleatoria?, ¿por qué no M/M/s?, ¿cuántas réplicas y por qué?, ¿la salida de 19:20 se paga?,
 ¿qué pasa si el costo por tren-km es mayor?
 
@@ -559,5 +559,5 @@ qué la ventana es aleatoria?, ¿por qué no M/M/s?, ¿cuántas réplicas y por 
 | 5 | ✅ Pruebas de carga, comparación con fórmulas, escenarios ×1,0 y ×1,2, economía |
 | 6 | ✅ Gráficos, comando único, README |
 | 6b | ✅ Límite del tren en pax/min (×0,5–×0,8), escenario E6, revisión de idioma |
-| 7 | Presentación UTEM (sección 11) y ensayo |
+| 7 | Presentación UTEM (sección 11) y ensayo — se hace al final, con el código y los resultados cerrados |
 | 8 | Opcional: datos de terreno de la sección 9 para afinar supuestos |
