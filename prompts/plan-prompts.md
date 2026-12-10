@@ -91,11 +91,11 @@ datos entre corchetes antes de usarlo.
 
 > Ahora la presentación. El código y los resultados ya están cerrados.
 >
-> 1. Arma la presentación siguiendo la sección 11 de PLAN.md (~15 láminas), con el Manual de Identidad Visual de UTEM: [adjuntar el manual o el enlace]. Debe cubrir los 4 puntos que exige el enunciado: el problema, las decisiones de diseño, la evidencia de cumplimiento de cada requisito y la justificación de supuestos y cálculos.
+> 1. Arma la presentación siguiendo la sección 11 de PLAN.md (~15 láminas), con el Manual de Identidad Visual de UTEM (https://www.utem.cl/universidad/presentacion/identidad/, es el enlace del enunciado): colores, tipografía y uso del logo. Debe cubrir los 4 puntos que exige el enunciado: el problema, las decisiones de diseño, la evidencia de cumplimiento de cada requisito (y de los objetivos de aprendizaje: parámetros λ, μ, T, s, uso de CIW, indicadores W, L, Wq, Lq, ρ, mejoras) y la justificación de supuestos y cálculos, incluida la sensibilidad (README 7.6).
 > 2. Usa los gráficos de `resultados/` y los números del README. Ninguna cifra puede salir de otro lado.
-> 3. Somos [N] integrantes: [nombres]. Reparte las láminas en forma equilibrada e indica quién presenta cada una.
-> 4. Escribe un guion de defensa en `presentacion/`: las preguntas probables (las de PLAN.md sección 11 y otras que se te ocurran) con una respuesta corta y el dato que la respalda.
-> 5. Guarda la presentación en `presentacion/` en [formato: PowerPoint / PDF].
+> 3. Somos 2 integrantes: Renato Moyano y Sebastián Ramírez. Reparte las láminas en forma equilibrada (los dos tienen que exponer partes técnicas, no solo uno la introducción) e indica quién presenta cada una.
+> 4. Escribe un guion de defensa en `presentacion/`: las preguntas probables (las de PLAN.md sección 11, las de la sensibilidad y otras que se te ocurran) con una respuesta corta y el dato que la respalda, repartidas entre los dos.
+> 5. Guarda la presentación en `presentacion/` como PowerPoint (.pptx), con notas del orador en cada lámina.
 >
 > Registra este prompt y commitea sin hacer push.
 

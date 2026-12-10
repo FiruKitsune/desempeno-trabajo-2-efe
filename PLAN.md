@@ -505,8 +505,9 @@ elegir. Si M3 no se paga con la espera ahorrada, se defiende por capacidad (secc
 **Umbral del valor del tiempo [C]** (barrido sobre los resultados de `escenarios_resumen.csv`, sin re-simular):
 E4 es el de menor costo total entre $2.170 y $17.790/h con ×1,0 (y entre $1.220 y $11.270/h con ×1,2). Bajo
 $2.170/h gana E1 y bajo $1.720/h la base. Desde el supuesto de $3.000/h, el valor del tiempo tendría que bajar un 28 % para cambiar la recomendación.
-La simulación de la sección 8.6 lo confirma: con $2.000/h gana la base y con $5.000/h sigue E4, con un ahorro de
-$2,00 M/día frente a hoy. Con ×1,2 manda E6a en ambos casos.
+La simulación de la sección 8.6 lo confirma: con $2.000/h E4 cuesta $0,11 M/día más que hoy (y gana E1, que la
+re-simulación no incluye porque no toca el itinerario), y con $5.000/h sigue E4, con un ahorro de $2,00 M/día
+frente a hoy. Con ×1,2 manda E6a en ambos casos.
 
 ### 8.6 Sensibilidad de los supuestos de colas [C]
 
@@ -521,8 +522,8 @@ desde donde quedó.
 |---|---|
 | ¿Cambia el cuello de botella? | **No**, con ningún supuesto. Siempre es el tren a Rancagua (índice 22–26 hoy; 5–13 en E4 con ×1,2). La boletería, segunda, pasa su umbral con *f* = 5 % (Wq 20,5 min) o con el peak más marcado (12,5 min). |
 | ¿Cambia el límite del tren? | **Solo con el perfil de demanda:** hoy 0,52–0,67 (0,62 actual); con E4 0,87–0,98 (1,10 actual). Con otro perfil, E4 deja abajo 1,6–3,3 % ya con ×1,0. *g* lo mueve a 1,06–1,08 (dentro de la tolerancia de 0,05). |
-| ¿Cambia el ranking por costo total? | El primer lugar solo cambia con *f* = 3 % (E3) y con $2.000/h (Base). Los demás cambios son intercambios entre E3 y E5 o entre E6a y E6b, separados por menos de $0,15 M/día. |
-| ¿Cambia la recomendación? | Con ×1,2, **E6a no cambia con ningún supuesto**. Hoy, E4 cambia a E3 si *f* < ≈ 3,4 % (la salida de 19:20 se mantiene, sin los boleteros extra) y a la base si el tiempo vale < $2.170/h. |
+| ¿Cambia el ranking por costo total? | El primer lugar solo cambia con *f* = 3 % (E3) y con $2.000/h (E1; entre los 6 re-simulados, la base). Los demás cambios son intercambios entre E3 y E5 o entre E6a y E6b, separados por menos de $0,15 M/día. |
+| ¿Cambia la recomendación? | Con ×1,2, **E6a no cambia con ningún supuesto**. Hoy, E4 cambia a E3 si *f* < ≈ 3,4 % (la salida de 19:20 se mantiene, sin los boleteros extra) y a E1 si el tiempo vale < $2.170/h (a la base, bajo $1.720/h). |
 
 **Conclusión:** importan el **perfil de demanda** (límite del tren y momento de pasar a E6a), *f* (E3 o E4) y el
 valor del tiempo (si la salida de 19:20 se paga en costo total). No importan, en el rango probado, la validación,

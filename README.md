@@ -475,13 +475,20 @@ con `SIM_PROCESOS=6`. E1 y E2 quedan fuera porque no tocan el itinerario y nunca
 | | más marcado (1,57 ×) | Trenes Rancagua | **0,52** | **0,98** | 1,00 | E4 | E6a |
 | Fracción que recarga *f* (4,0 %) | 3 % | Trenes Rancagua | 0,62 | 1,10 | 0,51 | **E3** | E6a |
 | | 5 % | Trenes Rancagua | 0,62 | 1,10 | 0,68 | E4 | E6a |
-| Valor del tiempo ($3.000/h) | $2.000/h | Trenes Rancagua | 0,62 | 1,10 | −0,11 | **Base** | E6a |
+| Valor del tiempo ($3.000/h) | $2.000/h | Trenes Rancagua | 0,62 | 1,10 | −0,11 | **E1** ¹ | E6a |
 | | $5.000/h | Trenes Rancagua | 0,62 | 1,10 | 2,00 | E4 | E6a |
 
 Límites en veces la demanda actual (≥ 1 % de los pasajeros queda abajo, interpolado). "Mejor hoy" = menor costo total
 con ×1,0; "con ×1,2" = el de menor costo de operación entre los que dejan abajo menos del 1 % con ×1,2. Detalle en
 `resultados/sensibilidad_resumen.csv`, `_detalle.csv` (cada escenario y nivel), `_limite.csv` (la grilla del límite) y
 `_valor_tiempo.csv`; gráfico tornado en `resultados/09_sensibilidad.png`.
+
+¹ La re-simulación de la sensibilidad no incluye E1 ni E2 (no tocan el itinerario). Entre los 6 escenarios
+re-simulados, con $2.000/h el más barato es la situación actual (por eso el CSV dice `Base` y E4 "ahorra" −0,11 M$/día).
+Pero E1 no depende del itinerario, y su costo total se calcula igual con los resultados de la sección 7.5: con
+$2.000/h, **E1 cuesta menos que la situación actual**, como muestra la tabla del valor del tiempo de arriba
+($1.720–$2.170/h). Por la misma razón, `sensibilidad_valor_tiempo.csv` pone el cruce de E4 en $2.160/h (contra la
+base) y el umbral de esta sección es $2.170/h (contra E1).
 
 ![Sensibilidad](resultados/09_sensibilidad.png)
 
@@ -499,7 +506,8 @@ con ×1,0; "con ×1,2" = el de menor costo de operación entre los que dejan aba
      3,3 % (≈ 150 personas) ya con la demanda actual; con el más marcado, al 1,6 % (≈ 70). E6a deja abajo a 0
      personas con los tres perfiles.
    - *g* baja el límite de E4 a 1,06–1,08, dentro de la tolerancia de ±0,05. Los otros supuestos no lo mueven.
-3. **Ranking por costo total: el primer lugar solo cambia con *f* = 3 % y con un valor del tiempo de $2.000/h.**
+3. **Ranking por costo total: el primer lugar solo cambia con *f* = 3 % (gana E3) y con un valor del tiempo de
+   $2.000/h (gana E1, ver nota ¹).**
    Los otros "cambios" del CSV (`cambia_ranking`) son intercambios entre E3 y E5 o entre E6a y E6b, que con ×1,2
    están a menos de $0,15 M/día y casi empatados en la referencia (E3 y E5 a $50,15 M/día, E6a y E6b a $53,25 y
    $53,24).
@@ -509,8 +517,9 @@ con ×1,0; "con ×1,2" = el de menor costo de operación entre los que dejan aba
      - Si recarga menos gente (*f* = 3 %), gana E3 (solo la salida de 19:20) por $0,02 M/día: la boletería ya no
        necesita los dos boleteros extra. El cruce está en *f* ≈ 3,4 % con ×1,0 y en ≈ 3,0 % con ×1,2. La parte
        central de la recomendación, la salida de las 19:20, no cambia.
-     - Si el tiempo vale menos de $2.170/h, la salida extra no se paga con la espera ahorrada (ver tabla de
-       arriba). Aun así, se justifica por capacidad: sin ella quedan ≈ 1.000 personas abajo cada día.
+     - Si el tiempo vale menos de $2.170/h, la salida extra no se paga con la espera ahorrada: gana E1 (solo abrir
+       las 4 boleterías) y, bajo $1.720/h, dejar todo como está (ver tabla de arriba). Aun así, la salida de 19:20
+       se justifica por capacidad: sin ella quedan ≈ 1.000 personas abajo cada día.
 
 **Qué supuestos importan y cuáles no:**
 
