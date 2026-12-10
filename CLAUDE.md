@@ -5,7 +5,8 @@
   borradores de los próximos están en `prompts/plan-prompts.md`.
 - **Qué NO se registra:** la conversación de coordinación (revisar el estado, correcciones menores, verificar,
   instalar herramientas, preguntas cortas), aunque traiga instrucciones.
-- Cada prompt registrado lleva: número, fecha, etapa, prompt textual, qué hizo el agente, archivos tocados y
+- Cada prompt registrado lleva: número, fecha, etapa, la línea **Modelo** (modelo y nivel de esfuerzo usados; hasta
+  ahora siempre "Claude Opus 5.5 · esfuerzo medio"), prompt textual, qué hizo el agente, archivos tocados y
   decisiones/correcciones. Al registrarlo, marcarlo como hecho en `prompts/plan-prompts.md`. La rúbrica (criterio 4)
   exige un registro "claro, ordenado y detallado" del flujo con el agente.
 - Commitear el registro junto con los cambios que produjo ese prompt.

@@ -6,8 +6,10 @@ corrigieron, las decisiones y los archivos que cambió.
 
 - **Agente:** Claude Code, de Anthropic.
   - Prompt #1: sesión en la nube, rama `claude/desempenio-sistemas-ufrn9y`.
-  - Desde el prompt #2: app de escritorio sobre el repositorio local `trabajo-2-efe`, rama `main`, con el modelo
-    Claude Opus 5.5. Cada commit del agente lo firma con `Co-Authored-By`.
+  - Desde el prompt #2: app de escritorio sobre el repositorio local `trabajo-2-efe`, rama `main`. Cada commit del
+    agente lo firma con `Co-Authored-By`.
+- **Modelo y esfuerzo:** todos los prompts (#1–#9) se ejecutaron con el modelo **Claude Opus 5.5 en esfuerzo
+  medio**. Cada entrada lo indica en su línea **Modelo**.
 - **Por qué este agente:** trabaja directo sobre el repositorio, ejecuta Python/CIW para validar y commitea cada paso.
 - **Cómo se trabaja:** el grupo prepara cada prompt en `prompts/plan-prompts.md` y lo entrega completo. El agente lo
   ejecuta y lo registra aquí, y se commitea junto con los cambios que produjo (sin push hasta la entrega). Los
@@ -34,6 +36,8 @@ cortas) no se registra. Los próximos prompts están planificados en `prompts/pl
 ---
 
 ## 1 · 2026-12-01 · Planificación
+
+**Modelo:** Claude Opus 5.5 · esfuerzo medio
 
 **Prompt:**
 > hola dentro de esta misma rama quiero que me ayudes a planificar y ver el trabajo para hacerlo sobre EFE trenes
@@ -72,6 +76,8 @@ los torniquetes cerca de λ≈65.
 ---
 
 ## 2 · 2026-12-08 · Rediseño del modelo (solo plan, sin código)
+
+**Modelo:** Claude Opus 5.5 · esfuerzo medio
 
 **Prompt:**
 > Continuamos el Trabajo 2 de Desempeño de Sistemas (UTEM). Lee TRASPASO.md, PLAN.md, CLAUDE.md, la carpeta enunciado/ y prompts/registro-prompts.md. Antes de programar, actualiza PLAN.md con estos cambios de diseño y justifícalos. Distingue en el plan qué dato viene de fuentes públicas, qué dato viene de la app oficial de EFE y qué dato viene de observación directa de un integrante del grupo, que viaja a diario entre Rancagua y Alameda.
@@ -181,6 +187,8 @@ prompt #3, donde la fracción inicial de 3 % para la boletería se recalibró a 
 
 ## 3 · 2026-12-08 · Implementación de la simulación y caso base
 
+**Modelo:** Claude Opus 5.5 · esfuerzo medio
+
 **Prompt:**
 > Implementa el código de la simulación según PLAN.md (v2). Usa CIW 3.2.7.
 >
@@ -288,6 +296,8 @@ prompt #3, donde la fracción inicial de 3 % para la boletería se recalibró a 
 
 ## 4 · 2026-12-08 · Pruebas de carga, mejoras, economía, gráficos y README
 
+**Modelo:** Claude Opus 5.5 · esfuerzo medio
+
 **Prompt:**
 > Sigue con PLAN.md (v2.1). El caso base ya está validado. Ahora haz las pruebas de carga, las mejoras, la economía, los gráficos y el README.
 > 1. Pruebas de carga: multiplica toda la demanda de ×0,8 a ×2,0 (pasos de 0,1, al menos 10 réplicas por punto). Para cada estación registra Wq, ρ peak y pasajeros por tren. Define y justifica un criterio de saturación (por ejemplo, ρ peak ≥ 0,95, Wq mayor que un umbral aceptable, o trenes sobre capacidad) e informa:
@@ -391,6 +401,8 @@ prompt #3, donde la fracción inicial de 3 % para la boletería se recalibró a 
 
 ## 5 · 2026-12-08 · Ajustes finales: límite del tren, escenario E6 e idioma
 
+**Modelo:** Claude Opus 5.5 · esfuerzo medio
+
 **Prompt:**
 > Ajustes finales. Todo en español.
 >
@@ -465,6 +477,8 @@ prompt #3, donde la fracción inicial de 3 % para la boletería se recalibró a 
 
 ## 6 · 2026-12-09 · Sensibilidad de los supuestos [S]
 
+**Modelo:** Claude Opus 5.5 · esfuerzo medio
+
 **Prompt:**
 > Sigue con PLAN.md. Ahora quiero comprobar que las conclusiones no dependen de los supuestos marcados como [S].
 >
@@ -521,6 +535,8 @@ prompt #3, donde la fracción inicial de 3 % para la boletería se recalibró a 
 ---
 
 ## 7 · 2026-12-09 · Ejecución de la sensibilidad
+
+**Modelo:** Claude Opus 5.5 · esfuerzo medio
 
 **Prompt:**
 > El análisis de sensibilidad del prompt #6 quedó programado (`src/sensibilidad.py`, gráfico `09_sensibilidad.png` en `graficos.py`, paso opcional en `ejecutar_todo.py`), pero no se ejecutó: los resultados de colas están pendientes. Ahora ejecútalo completo.
@@ -589,6 +605,8 @@ prompt #3, donde la fracción inicial de 3 % para la boletería se recalibró a 
 ---
 
 ## 8 · 2026-12-09 · Repositorio limpio y trazabilidad
+
+**Modelo:** Claude Opus 5.5 · esfuerzo medio
 
 **Prompt:**
 > Deja el repositorio listo para entregar. El análisis de sensibilidad ya está hecho (registro #7).
@@ -668,6 +686,8 @@ prompt #3, donde la fracción inicial de 3 % para la boletería se recalibró a 
 ---
 
 ## 9 · 2026-12-10 · Presentación UTEM y guion de defensa
+
+**Modelo:** Claude Opus 5.5 · esfuerzo medio
 
 **Prompt:**
 > Ahora la presentación. El código y los resultados ya están cerrados.
