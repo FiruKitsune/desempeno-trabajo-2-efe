@@ -593,4 +593,4 @@ salida de 19:20 se paga?, ¿qué pasa si el costo por tren-km es mayor?
 | 6d | ✅ Repositorio listo para entregar: archivos históricos en `docs/historial/`, README contrastado con los CSV y con tabla de cumplimiento, registro #1–#8, reproducibilidad en clon limpio |
 | 7 | ✅ Presentación UTEM (17 láminas, `presentacion/Trabajo2_EFE_Alameda.pptx`) y guion por lámina; ⏳ falta ensayar |
 | 8 | Opcional: datos de terreno de la sección 9 para afinar supuestos |
-| 9 | ✅ Revisión final contra la rúbrica (prompt #10 del registro); ⏳ hacer el repositorio accesible para el profesor (hoy es privado) |
+| 9 | ✅ Revisión final contra la rúbrica (prompt #10 del registro); ✅ repositorio público desde el 10-dic (comprobado sin sesión: página, archivos y clon) |

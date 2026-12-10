@@ -23,7 +23,7 @@ aquí como hecho. Se pueden ajustar antes de usarlos.
 | 8 | Repositorio limpio y trazabilidad | ✅ Hecho (registro #8): archivos históricos movidos, README contrastado con los CSV, tabla de cumplimiento, clon limpio idéntico |
 | 9 | Datos de terreno (opcional) | Pendiente, depende de que alguien vaya a la estación. Prioridad: conteo de pasajeros por media hora (el perfil de demanda es el supuesto que más importa) |
 | 10 | Presentación UTEM y guion de defensa | ✅ Hecho (registro #9): presentación .pptx con notas del orador y guion de defensa con 29 preguntas (17 láminas tras los ajustes del grupo) |
-| 11 | Revisión final contra la rúbrica y entrega | ✅ Hecho (registro #10). Falta hacer público el repositorio o invitar al profesor (hoy es privado) |
+| 11 | Revisión final contra la rúbrica y entrega | ✅ Hecho (registro #10). Repositorio público desde el 10-dic, comprobado sin sesión |
 
 ---
 
