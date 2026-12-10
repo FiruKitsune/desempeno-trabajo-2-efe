@@ -8,7 +8,7 @@ corrigieron, las decisiones y los archivos que cambió.
   - Prompt #1: sesión en la nube, rama `claude/desempenio-sistemas-ufrn9y`.
   - Desde el prompt #2: app de escritorio sobre el repositorio local `trabajo-2-efe`, rama `main`. Cada commit del
     agente lo firma con `Co-Authored-By`.
-- **Modelo y esfuerzo:** todos los prompts (#1–#9) se ejecutaron con el modelo **Claude Opus 5.5 en esfuerzo
+- **Modelo y esfuerzo:** todos los prompts (#1–#10) se ejecutaron con el modelo **Claude Opus 5.5 en esfuerzo
   medio**. Cada entrada lo indica en su línea **Modelo**.
 - **Por qué este agente:** trabaja directo sobre el repositorio, ejecuta Python/CIW para validar y commitea cada paso.
 - **Cómo se trabaja:** el grupo prepara cada prompt en `prompts/plan-prompts.md` y lo entrega completo. El agente lo
@@ -17,7 +17,7 @@ corrigieron, las decisiones y los archivos que cambió.
   `docs/historial/`.
 
 **Criterio de registro:** solo se registran los prompts de trabajo que el grupo prepara y entrega completos al
-agente, como los #1–#9: una lista ordenada de instrucciones que hace avanzar una etapa del trabajo. La conversación
+agente, como los #1–#10: una lista ordenada de instrucciones que hace avanzar una etapa del trabajo. La conversación
 de coordinación con el agente (revisar el estado, correcciones menores, verificar, instalar herramientas, consultas
 cortas) no se registra. Los próximos prompts están planificados en `prompts/plan-prompts.md`.
 
@@ -32,6 +32,7 @@ cortas) no se registra. Los próximos prompts están planificados en `prompts/pl
 | 7 | 2026-12-09 | Ejecución de la sensibilidad | Corrida completa (25 min, con punto de control), tornado rehecho y resultados en README/PLAN/`parametros.py`: el cuello y E6a con ×1,2 no cambian; importan el perfil de demanda, *f* y el valor del tiempo |
 | 8 | 2026-12-09 | Repositorio limpio y trazabilidad | Archivos históricos a `docs/historial/`, README contrastado con los CSV (3 correcciones), tabla de cumplimiento, registro completo y clon limpio con 30 de 31 archivos idénticos |
 | 9 | 2026-12-10 | Presentación UTEM y guion de defensa | 18 láminas .pptx con identidad visual UTEM 2026 (colores, Calibri y logo extraídos del manual), 9 por integrante con notas del orador; guion de defensa con 29 preguntas |
+| 10 | 2026-12-10 | Revisión final contra la rúbrica | Nivel por criterio, ajustes de la presentación editada a mano (17 láminas), enlace a la presentación en el README, sensibilidad a la tarifa; el repositorio es privado y falta darle acceso al profesor |
 
 ---
 
@@ -762,3 +763,61 @@ prompt #3, donde la fracción inicial de 3 % para la boletería se recalibró a 
 `presentacion/fuente/generar_presentacion.js`, `presentacion/fuente/package.json`,
 `presentacion/fuente/package-lock.json`, `presentacion/fuente/logos/*`, `README.md`, `PLAN.md`,
 `prompts/registro-prompts.md`, `prompts/plan-prompts.md`, `.gitignore`.
+
+---
+
+## 10 · 2026-12-10 · Revisión final contra la rúbrica y entrega
+
+**Modelo:** Claude Opus 5.5 · esfuerzo medio
+
+**Prompt:**
+> Revisión final antes de entregar. Revisa el repositorio y la presentación contra `enunciado/rubrica-trabajo-2.pdf`, criterio por criterio, y dime qué nivel alcanzaría cada uno (excelente, bueno, suficiente) y por qué. Corrige lo que se pueda arreglar sin rehacer la simulación. Confirma que el repositorio es accesible para el profesor y que el README tiene el enlace a la presentación. Registra este prompt, commitea y haz push.
+
+**Qué hizo el agente:**
+- **Acceso al repositorio.** Con `gh repo view` el repositorio aparece como **privado**, y sin sesión la API de
+  GitHub y los archivos responden 403/404. El profesor no puede verlo todavía. Cambiar la visibilidad o invitar
+  colaboradores es una configuración de la cuenta `FiruKitsune`, así que el agente no la cambió y la dejó como
+  pendiente del grupo.
+- **Presentación editada a mano.** El `.pptx` tenía cambios hechos por el grupo en PowerPoint después del commit del
+  prompt #9:
+  - se borró la lámina 17 (evidencia de cumplimiento);
+  - los encabezados W y L de las láminas 8 y 10 pasaron a Ww y Lw;
+  - el título de la portada pasó a "Colas en Estación Alameda EFE";
+  - se quitó "¿Preguntas?" de la lámina de cierre.
+
+  Se le preguntó al usuario por cada cambio y decidió mantener los tres primeros. Con eso:
+  - se corrigió en el `.pptx` la nota del orador de la portada, que aún nombraba la lámina borrada;
+  - se llevó todo al generador, que ahora produce el mismo texto y las mismas notas que el archivo editado
+    (comprobado regenerando en una ruta aparte y comparando);
+  - se agregó `SALIDA_PPTX` al generador para poder regenerar sin sobrescribir la presentación.
+- **Guion** (`presentacion/guion-defensa.md`), rehecho para 17 láminas:
+  - Renato 8 láminas (≈ 11,5 min) y Sebastián 9 (≈ 13,5 min);
+  - las preguntas de la lámina borrada pasaron a la de conclusiones;
+  - se agregó una nota que explica la notación Ww y Lw.
+- **README:**
+  - integrantes y enlaces a la presentación, al guion y al registro al inicio;
+  - la fila de la presentación de la tabla de cumplimiento, con 17 láminas y su contenido;
+  - en 7.5, la sensibilidad a la tarifa efectiva: el margen se anula con $1.501 hoy y $1.551 con E4, o sea, con
+    30–32 % menos de tarifa o con ≈ 20.400–21.100 pasajeros al día. Es una cuenta con los costos ya calculados,
+    sin re-simular.
+- PLAN.md (pasos 7 y 9), `prompts/plan-prompts.md` (prompts 10 y 11) y este registro.
+
+**Evaluación por criterio** (con la rúbrica `enunciado/rubrica-trabajo-2.pdf`):
+
+| Criterio | Nivel esperado | Por qué |
+|---|---|---|
+| 1. Modelado y diseño (20) | **Excelente** | Proceso real y acotado, con datos públicos, de la app EFE y observados. Tiene 3 colas en serie (boletería → torniquetes → andén) y colas con s = 10, 6 y 6–8 puertas. Se demostró que no se resuelve con fórmulas (M/M/2 da ∞ en el peak). El modelo económico está completo: ingresos, sueldos, operación, margen de 31,9 %, y sensibilidad al tren-km, al valor del tiempo y a la tarifa. Riesgo menor: los costos son supuestos [S], aunque todos sensibilizados. |
+| 2. Parámetros y simulación (20) | **Excelente** | λ, μ, T y s justificados con su origen. *f* calibrada contra lo observado. Validación M/M/3 contra Erlang C (error ≤ 1 %). W, L, Wq, Lq y ρ interpretados con IC 95 % y ley de Little. Pruebas de carga con criterio de saturación y límites en pax/min. Sensibilidad de 7 supuestos. Riesgo menor: la notación Ww/Lw de las láminas 8 y 10 puede generar una pregunta (el guion la explica). |
+| 3. Mejoras y re-simulación (20) | **Excelente** | Cuello de botella preciso (el hueco 19:00–19:40 y el tren de 19:40). Siete escenarios operativos con su costo, re-simulados con ×1,0 y ×1,2. Comparación antes/después, nuevos cuellos de botella identificados y recomendación accionable (E4 hoy, E6a al crecer la demanda). |
+| 4. Entregables y prompts (10) | **Excelente cuando el profesor tenga acceso; hoy, en riesgo** | Repositorio limpio, comando único, semillas fijas y resultados idénticos en clones limpios. Registro de 10 prompts con modelo, errores y decisiones. Pero la rúbrica pone en "insuficiente" no entregar el repositorio, y hoy es privado. |
+| 5. Presentación y defensa (30) | **Bueno, con opción a excelente** | Identidad UTEM aplicada según el manual (colores, Calibri, logo). Exponen los dos, ambos con partes técnicas (8 y 9 láminas). Hay guion con 29 preguntas. Cubre el problema, las decisiones de diseño y la justificación de supuestos. La evidencia de cumplimiento ya no tiene lámina propia: queda repartida en las láminas y en la tabla del README, y la rúbrica pide los 4 puntos. Además, la defensa depende del ensayo, y la duración (≈ 25 min) puede superar la que fije el profesor. |
+
+**Decisiones:**
+- No se cambió la visibilidad del repositorio: es una decisión del dueño de la cuenta. Se informa como pendiente.
+- Se respetaron los cambios hechos a mano en la presentación (por decisión del usuario) y se llevaron al generador
+  para que regenerar no los borre.
+- No se re-simuló nada: la sensibilidad a la tarifa es una cuenta con los costos de `economia.py`.
+
+**Archivos:** `presentacion/Trabajo2_EFE_Alameda.pptx` (cambios del grupo y nota de la portada),
+`presentacion/fuente/generar_presentacion.js`, `presentacion/guion-defensa.md`, `README.md`, `PLAN.md`,
+`prompts/plan-prompts.md`, `prompts/registro-prompts.md`.

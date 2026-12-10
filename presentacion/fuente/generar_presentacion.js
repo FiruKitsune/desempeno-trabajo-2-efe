@@ -1,4 +1,6 @@
-// Genera presentacion/Trabajo2_EFE_Alameda.pptx (18 láminas, 16:9, identidad visual UTEM).
+// Genera presentacion/Trabajo2_EFE_Alameda.pptx (17 láminas, 16:9, identidad visual UTEM).
+// Incluye los ajustes que el grupo hizo a mano en PowerPoint (10-dic): título de portada con "EFE", encabezados
+// Ww y Lw en las tablas de las láminas 8 y 10, y sin la lámina de evidencia de cumplimiento (está en el README).
 //
 // Uso (desde presentacion/fuente):  npm install  y luego  node generar_presentacion.js
 //
@@ -18,7 +20,7 @@ const RAIZ = path.join(__dirname, "..", "..");
 const RES = (n) => path.join(RAIZ, "resultados", n);
 const LOGO_COLOR = path.join(__dirname, "logos", "logo_utem_color.png");          // 1074 × 1584
 const LOGO_OSCURO = path.join(__dirname, "logos", "logo_utem_fondo_oscuro.png");  // 520 × 767
-const SALIDA = path.join(RAIZ, "presentacion", "Trabajo2_EFE_Alameda.pptx");
+const SALIDA = process.env.SALIDA_PPTX || path.join(RAIZ, "presentacion", "Trabajo2_EFE_Alameda.pptx");
 
 const AZUL = "004EAA", VERDE = "78BF26", OSCURO = "0B2341", BLANCO = "FFFFFF";
 const TINTE = "EEF3FA", GRIS = "5B6878", GRIS_CLARO = "D5DDE8", CELESTE = "9CC3EE", ROJO = "C8102E";
@@ -163,7 +165,7 @@ let s = pres.addSlide({ masterName: "UTEM_OSCURO", sectionTitle: "Problema y dis
 parchar(s);
 s.addText("INFB8091 · DESEMPEÑO DE SISTEMAS · TRABAJO 2", { x: M, y: 1.35, w: 8.6, h: 0.4, fontSize: 16, bold: true,
   color: VERDE, charSpacing: 2, margin: 0, isTextBox: true });
-s.addText("Colas en Estación Alameda", { x: M, y: 1.85, w: 8.8, h: 1.0, fontSize: 48, bold: true, color: BLANCO,
+s.addText("Colas en Estación Alameda EFE", { x: M, y: 1.85, w: 8.8, h: 1.0, fontSize: 48, bold: true, color: BLANCO,
   margin: 0, isTextBox: true });
 s.addText("Simulación con CIW de la punta tarde de un día hábil: boletería, torniquetes y andenes del Tren Nos y del servicio Alameda–Rancagua",
   { x: M, y: 2.9, w: 8.4, h: 1.0, fontSize: 20, color: CELESTE, margin: 0, valign: "top", isTextBox: true });
@@ -176,7 +178,7 @@ s.addImage({ path: LOGO_OSCURO, x: 9.75, y: 1.35, w: 2.55, h: 2.55 * 767 / 520, 
 s.addNotes(`[Renato · 1 min]
 Buenos días. Somos Renato Moyano y Sebastián Ramírez. Modelamos las colas de la Estación Alameda en la punta de la tarde de un día hábil, para los dos servicios que salen de ahí hacia el sur: el Tren Nos y el Alameda–Rancagua.
 Usamos la librería CIW de Python, como pide el enunciado. La presentación sigue los cuatro puntos exigidos: el problema, las decisiones de diseño, la evidencia de que cumplimos cada requisito y la justificación de los supuestos y cálculos.
-Yo presento el problema, el modelo, los resultados del caso base, la economía y la evidencia de cumplimiento; Sebastián presenta los parámetros, la implementación en CIW, las pruebas de carga, las mejoras, la sensibilidad y las conclusiones.`);
+Yo presento el problema, el modelo, los resultados del caso base y la economía; Sebastián presenta los parámetros, la implementación en CIW, las pruebas de carga, las mejoras, la sensibilidad y las conclusiones.`);
 
 // ---------------------------------------------------------------------------------------------------------
 // 2 · El problema
@@ -396,9 +398,9 @@ s.addText("λ = 1,5 · μ = 0,6 · ρ = 0,833 · 10 réplicas de 10.000 min", { 
 tabla(s, [["Indicador", "Erlang C", "CIW (± IC 95 %)", "Error"],
           ["ρ", "0,8333", "0,8311 ± 0,0075", "−0,3 %"],
           ["Wq (min)", "2,341", "2,319 ± 0,172", "−0,9 %"],
-          ["W (min)", "4,008", "3,982 ± 0,177", "−0,6 %"],
+          ["Ww (min)", "4,008", "3,982 ± 0,177", "−0,6 %"],
           ["Lq", "3,511", "3,478 ± 0,262", "−1,0 %"],
-          ["L", "6,011", "5,971 ± 0,272", "−0,7 %"]],
+          ["Lw", "6,011", "5,971 ± 0,272", "−0,7 %"]],
   7.0, 2.7, 5.73, [1.35, 1.25, 2.1, 1.03], { fontSize: 13.5, rowH: 0.42 });
 tarjeta(s, 7.0, 5.4, 5.73, 1.2);
 s.addText([{ text: "Los cinco valores teóricos quedan dentro del IC 95 %. ", options: { bold: true, color: AZUL } },
@@ -445,7 +447,7 @@ Un detalle importante para la defensa: la fórmula M/G/2 sugería 3 %. Subestima
 pres.addSection({ title: "Resultados y mejoras" });
 s = contenido("Resultados y mejoras", "Caso base: W, L, Wq, Lq y ρ",
   "La boletería trabaja al límite; los torniquetes sobran; la espera larga es por el tren", "Renato");
-tabla(s, [["Estación", "λ (pax/min)", "W (min)", "Wq (min)", "L", "Lq", "ρ", "ρ peak"],
+tabla(s, [["Estación", "λ (pax/min)", "Ww (min)", "Wq (min)", "Lw", "Lq", "ρ", "ρ peak"],
           [destacar("Boletería R (s = 2)"), "1,00", "9,0", destacar("7,2 ± 1,5"), "9,0", "7,2", "0,89", destacar("0,98", { color: ROJO })],
           ["Torniquetes R (s = 10)", "25,0", "0,05", "0,00", "1,2", "0,0", "0,12", "0,15"],
           [destacar("Andén R (espera del tren)"), "25,0", "7,8", destacar("7,8 ± 1,1"), "196", "195", "0,29", "0,29"],
@@ -619,33 +621,9 @@ Lo que no importa: tiempos de validación, torniquetes del Nos, puertas y tarjet
 Por eso el dato que más conviene medir en terreno es cuántos pasajeros llegan por media hora.`);
 
 // ---------------------------------------------------------------------------------------------------------
-// 17 · Evidencia de cumplimiento
+// 17 · Conclusiones y recomendación
 // ---------------------------------------------------------------------------------------------------------
 pres.addSection({ title: "Cierre" });
-s = contenido("Cierre", "Evidencia de cumplimiento",
-  "Cada requisito del enunciado y de la rúbrica, con dónde se demuestra", "Renato");
-const OK = { text: "✓", options: { bold: true, color: "3C6E0C", align: "center", fontSize: 15 } };
-tabla(s, [["Requisito", "Evidencia", "Lámina", ""],
-          ["Problema real y acotado", "Estación Alameda, punta tarde; datos [P], [A] y [O]", "2 · 6", OK],
-          ["≥ 2 colas en serie · ≥ 1 cola con s ≥ 3", "Boletería → torniquetes → andén · torniquetes s = 10 y 6", "3", OK],
-          ["No resoluble con fórmulas simples", "M/M/2 da ∞ en el peak; Schedule y capacidad por tren", "5", OK],
-          ["Parámetros justificados (λ, μ, T, s)", "Origen de cada dato, cuenta de λ, calibración de f", "6 · 7 · 9", OK],
-          ["Simulación correcta en CIW", "M/M/3 contra Erlang C: error ≤ 1 %, dentro del IC 95 %", "8", OK],
-          ["W, L, Wq, Lq y ρ interpretados", "Caso base, 30 réplicas, IC 95 %; ley de Little", "10 · 11", OK],
-          ["Pruebas de carga y límites máximos", "Demanda ×0,5 a ×2,0; el tren falla en ×0,62", "12", OK],
-          ["Mejoras, re-simulación y comparación", "E1–E6b con ×1,0 y ×1,2, antes y después", "13 · 14", OK],
-          ["Viabilidad económica", "Margen 31,9 % hoy y 29,6 % con E4; costo total", "15", OK],
-          ["Justificación de supuestos", "Sensibilidad de 7 supuestos [S]", "16", OK],
-          ["Repositorio y registro de prompts", "GitHub reproducible (un comando, semillas fijas) y registro de prompts", "18", OK]],
-  M, 1.85, 12.13, [4.1, 6.08, 1.35, 0.6], { fontSize: 13.5, rowH: 0.395 });
-s.addNotes(`[Renato · 1 min]
-Para cerrar la parte técnica, esta lámina resume la evidencia de que cumplimos cada requisito del enunciado y de la rúbrica, y en qué lámina se demuestra.
-El problema es real y acotado, con datos públicos, de la app de EFE y observados. Hay colas en serie y colas con 3 o más servidores. Mostramos que no se resuelve con fórmulas. Justificamos λ, μ, T y s, calibramos lo que no se puede observar y validamos CIW contra Erlang C. Obtuvimos e interpretamos W, L, Wq, Lq y ρ, hicimos pruebas de carga hasta encontrar los límites, propusimos mejoras, las re-simulamos y las comparamos, con su evaluación económica, y pusimos a prueba los supuestos.
-Todo está en el repositorio de GitHub, que se reproduce con un solo comando, junto con el registro de prompts del trabajo con el agente.`);
-
-// ---------------------------------------------------------------------------------------------------------
-// 18 · Conclusiones y recomendación
-// ---------------------------------------------------------------------------------------------------------
 s = pres.addSlide({ masterName: "UTEM_OSCURO", sectionTitle: "Cierre" });
 s.addText("Conclusiones y recomendación", { placeholder: "title" });
 expone(s, "Sebastián", true);
@@ -666,7 +644,7 @@ conc.forEach(([t, d, datos, c], i) => {
 s.addText([{ text: "El cuello de botella es el itinerario, no la estación. ", options: { bold: true, color: BLANCO } },
            { text: "Las conclusiones resisten los supuestos; lo que más conviene medir es el perfil de demanda por media hora.", options: { color: CELESTE } }],
   { x: M, y: 5.65, w: 9.2, h: 0.75, fontSize: 15, margin: 0, valign: "middle", isTextBox: true });
-s.addText("¿Preguntas?  ·  github.com/FiruKitsune/desempeno-trabajo-2-efe", { x: M, y: 6.6, w: 9.2, h: 0.4, fontSize: 14, bold: true, color: VERDE, margin: 0, isTextBox: true });
+s.addText("github.com/FiruKitsune/desempeno-trabajo-2-efe", { x: M, y: 6.6, w: 9.2, h: 0.4, fontSize: 14, bold: true, color: VERDE, margin: 0, isTextBox: true });
 s.addImage({ path: LOGO_OSCURO, x: 11.75, y: 5.5, w: 0.95, h: 0.95 * 767 / 520, altText: "Logo UTEM" });
 s.addNotes(`[Sebastián · 1,5 min]
 Las conclusiones. Primero: el cuello de botella del sistema es el itinerario, no la estación. El hueco de 40 minutos en la hora peak deja a unas 1.000 personas sin subir a su primer tren.

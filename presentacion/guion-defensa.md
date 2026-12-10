@@ -8,7 +8,7 @@ esa lámina. Todas las cifras salen del `README.md` o de `resultados/`.
 
 | Lámina | Tema | Expone | Tiempo |
 |---|---|---|---|
-| 1 | Colas en Estación Alameda | Renato | 1 min |
+| 1 | Colas en Estación Alameda EFE | Renato | 1 min |
 | 2 | El problema | Renato | 1,5 min |
 | 3 | La red de colas | Renato | 1,5 min |
 | 4 | Decisiones de diseño | Renato | 1,5 min |
@@ -24,19 +24,22 @@ esa lámina. Todas las cifras salen del `README.md` o de `resultados/`.
 | 14 | Antes y después | Sebastián | 1,5 min |
 | 15 | Economía: ¿se paga la mejora? | Renato | 1,5 min |
 | 16 | ¿Dependen las conclusiones de los supuestos? | Sebastián | 1,5 min |
-| 17 | Evidencia de cumplimiento | Renato | 1 min |
-| 18 | Conclusiones y recomendación | Sebastián | 1,5 min |
+| 17 | Conclusiones y recomendación | Sebastián | 1,5 min |
 
-Renato expone 9 láminas (≈ 12,5 min) y Sebastián 9 (≈ 13,5 min): ≈ 26 min en total.
+Renato expone 8 láminas (≈ 11,5 min) y Sebastián 9 (≈ 13,5 min): ≈ 25 min en total.
 Si el profe da menos tiempo, se saltan primero la **lámina 4** (decisiones de diseño, ya resumidas en la 3) y la
-**lámina 13** (la 14 tiene los números), y así los dos siguen exponiendo lo mismo.
+**lámina 13** (la 14 tiene los números), y así los dos siguen exponiendo un tiempo parecido.
 
 **Cómo responder una pregunta:** primero la respuesta en una frase, después el número que la respalda y la lámina
 donde está. Si la pregunta es sobre un supuesto [S], decir que se puso a prueba en la sensibilidad (lámina 16).
 
+**Notación en las tablas de las láminas 8 y 10:** los encabezados dicen **Ww** y **Lw**, que son el **W** (tiempo
+promedio en el sistema: fila + servicio) y el **L** (personas promedio en el sistema) del ramo. Los títulos y el
+texto de esas láminas usan W y L; si el profe pregunta, son lo mismo.
+
 ---
 
-## Lámina 1 · Colas en Estación Alameda
+## Lámina 1 · Colas en Estación Alameda EFE
 
 **Expone: Renato** · ≈ 1 min
 
@@ -46,7 +49,7 @@ donde está. Si la pregunta es sobre un supuesto [S], decir que se puso a prueba
 >
 > Usamos la librería CIW de Python, como pide el enunciado. La presentación sigue los cuatro puntos exigidos: el problema, las decisiones de diseño, la evidencia de que cumplimos cada requisito y la justificación de los supuestos y cálculos.
 >
-> Yo presento el problema, el modelo, los resultados del caso base, la economía y la evidencia de cumplimiento; Sebastián presenta los parámetros, la implementación en CIW, las pruebas de carga, las mejoras, la sensibilidad y las conclusiones.
+> Yo presento el problema, el modelo, los resultados del caso base y la economía; Sebastián presenta los parámetros, la implementación en CIW, las pruebas de carga, las mejoras, la sensibilidad y las conclusiones.
 
 *Sin preguntas previstas para esta lámina.*
 
@@ -362,7 +365,7 @@ donde está. Si la pregunta es sobre un supuesto [S], decir que se puso a prueba
   Sí: con 30.000 pasajeros y una tarifa efectiva de $2.205, los ingresos son $66,15 M por día hábil, contra $45,03 M de operación (trenes, boleteros, otro personal, equipos y comisión bancaria). El margen es 31,9 % hoy y 29,6 % con E4. *Dato:* lámina 15, `economia_escenarios.csv`.
 
 - **¿De dónde sale la tarifa efectiva de $2.205?**  
-  Es lo que paga en promedio un pasajero, porque no todos pagan $3.300: muchos se bajan antes de Rancagua, viajan en horario bajo o tienen tarifa de estudiante o adulto mayor. Se promedian las tarifas de la app EFE con una mezcla supuesta: 67 % general, 20 % estudiante, 8 % adulto mayor y 5 % discapacidad; 65 % en horario alto. Eso da $1.141 por pasajero en el tramo San Bernardo, $1.724 en Buin Zoo–Hospital y $2.757 en Mostazal–Rancagua; ponderado por destino (15 %, 30 % y 55 %) da **$2.205**. Si se usara $3.300 para todos, los ingresos quedarían inflados en cerca de un 50 %. Está en `src/parametros.py` (`tarifa_efectiva_rancagua`).
+  Es lo que paga en promedio un pasajero, porque no todos pagan $3.300: muchos se bajan antes de Rancagua, viajan en horario bajo o tienen tarifa de estudiante o adulto mayor. Se promedian las tarifas de la app EFE con una mezcla supuesta: 67 % general, 20 % estudiante, 8 % adulto mayor y 5 % discapacidad; 65 % en horario alto. Eso da $1.141 por pasajero en el tramo San Bernardo, $1.724 en Buin Zoo–Hospital y $2.757 en Mostazal–Rancagua; ponderado por destino (15 %, 30 % y 55 %) da **$2.205**. Si se usara $3.300 para todos, los ingresos quedarían inflados en cerca de un 50 %. Y aunque la mezcla fuera otra, hay holgura: el margen recién se anula si la tarifa efectiva baja un 30 % con E4 (a $1.551) o un 32 % hoy (README 7.5). Está en `src/parametros.py` (`tarifa_efectiva_rancagua`).
 
 - **¿La salida de las 19:20 se paga?**  
   Sí, en costo total: E4 cuesta $1,51 M/día más de operación y ahorra $2,11 M/día en tiempo de espera, así que el costo total baja $0,59 M/día (≈ $148 M al año). Con 20 % más de demanda el ahorro sube a $2,31 M/día. *Dato:* lámina 15.
@@ -407,32 +410,7 @@ donde está. Si la pregunta es sobre un supuesto [S], decir que se puso a prueba
 
 ---
 
-## Lámina 17 · Evidencia de cumplimiento
-
-**Expone: Renato** · ≈ 1 min
-
-**Renato dice:**
-
-> Para cerrar la parte técnica, esta lámina resume la evidencia de que cumplimos cada requisito del enunciado y de la rúbrica, y en qué lámina se demuestra.
->
-> El problema es real y acotado, con datos públicos, de la app de EFE y observados. Hay colas en serie y colas con 3 o más servidores. Mostramos que no se resuelve con fórmulas. Justificamos λ, μ, T y s, calibramos lo que no se puede observar y validamos CIW contra Erlang C. Obtuvimos e interpretamos W, L, Wq, Lq y ρ, hicimos pruebas de carga hasta encontrar los límites, propusimos mejoras, las re-simulamos y las comparamos, con su evaluación económica, y pusimos a prueba los supuestos.
->
-> Todo está en el repositorio de GitHub, que se reproduce con un solo comando, junto con el registro de prompts del trabajo con el agente.
-
-**Si el profe pregunta (responde Renato):**
-
-- **¿Qué evidencia tienen de que cumplen cada requisito?**  
-  La lámina 17 cruza cada requisito del enunciado y de la rúbrica con la lámina donde se demuestra, y el README tiene la misma tabla con los archivos del repositorio ("Dónde se cumple cada requisito").
-
-- **¿Cómo usaron el agente de codificación?**  
-  Con prompts de trabajo preparados, cada uno con una lista ordenada de instrucciones para una etapa: plan, código CIW, pruebas de carga y mejoras, ajustes, sensibilidad, limpieza del repositorio y presentación. Cada prompt está registrado con lo que hizo el agente, los errores encontrados y las decisiones (`prompts/registro-prompts.md`).
-
-- **¿Se puede reproducir todo?**  
-  Sí: `pip install -r requirements.txt` y `python src/ejecutar_todo.py` regeneran todos los CSV y gráficos con semillas fijas (≈ 7–9 min); dos corridas dan exactamente los mismos números. La sensibilidad es opcional (`SIM_SENSIBILIDAD=1`, ≈ 25 min) porque exige mucha CPU.
-
----
-
-## Lámina 18 · Conclusiones y recomendación
+## Lámina 17 · Conclusiones y recomendación
 
 **Expone: Sebastián** · ≈ 1,5 min
 
@@ -450,8 +428,17 @@ donde está. Si la pregunta es sobre un supuesto [S], decir que se puso a prueba
 
 **Si el profe pregunta (responde Sebastián):**
 
+- **¿Qué evidencia tienen de que cumplen cada requisito?**  
+  El README tiene la tabla "Dónde se cumple cada requisito", con cada requisito del enunciado y de la rúbrica y el archivo donde se cumple. En la presentación cada requisito tiene su lámina: problema 2, colas en serie y s ≥ 3 en la 3, fórmulas 5, parámetros 6–9, CIW y validación 8, W, L, Wq, Lq y ρ en la 10–11, pruebas de carga 12, mejoras 13–14, economía 15 y supuestos 16.
+
+- **¿Cómo usaron el agente de codificación?**  
+  Con prompts de trabajo preparados, cada uno con una lista ordenada de instrucciones para una etapa: plan, código CIW, pruebas de carga y mejoras, ajustes, sensibilidad, limpieza del repositorio y presentación. Cada prompt está registrado con lo que hizo el agente, los errores encontrados y las decisiones (`prompts/registro-prompts.md`).
+
+- **¿Se puede reproducir todo?**  
+  Sí: `pip install -r requirements.txt` y `python src/ejecutar_todo.py` regeneran todos los CSV y gráficos con semillas fijas (≈ 7–9 min); dos corridas dan exactamente los mismos números. La sensibilidad es opcional (`SIM_SENSIBILIDAD=1`, ≈ 25 min) porque exige mucha CPU.
+
 - **Si E6a cuesta más que E4, ¿por qué lo recomiendan?**  
-  Porque con 20 % más de demanda E4 deja ≈ 270 pasajeros abajo cada día y E6a deja cero. E6a cuesta $3,54 M/día más: el tiempo ahorrado no lo paga, así que es una decisión de nivel de servicio, no de costo. Lo decimos así en la recomendación (lámina 18).
+  Porque con 20 % más de demanda E4 deja ≈ 270 pasajeros abajo cada día y E6a deja cero. E6a cuesta $3,54 M/día más: el tiempo ahorrado no lo paga, así que es una decisión de nivel de servicio, no de costo. Lo decimos así en la recomendación (lámina 17).
 
 - **¿Por qué E6a y no E6b?**  
   Las dos dejan cero pasajeros abajo con ×1,2 y tienen el mismo costo total ($53,25 y $53,24 M/día). E6a cuesta $0,88 M/día menos de operación y no necesita surcos nuevos en la vía (usa las mismas salidas con unidad doble); E6b baja más el tiempo (8,3 vs 11,6 min) pero exige tres salidas más con solo 2 vías en Alameda.

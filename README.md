@@ -5,6 +5,13 @@ Trabajo 2 de **INFB8091 Desempeño de Sistemas** (UTEM). Simulación de eventos 
 torniquetes y andenes de los servicios **Tren Nos** y **Alameda–Rancagua**, con pruebas de carga, siete escenarios de mejora,
 comparación con fórmulas de colas y evaluación económica.
 
+**Integrantes:** Renato Moyano y Sebastián Ramírez.
+
+**Presentación:** [`presentacion/Trabajo2_EFE_Alameda.pptx`](presentacion/Trabajo2_EFE_Alameda.pptx) (17 láminas,
+identidad visual UTEM, notas del orador) · **Guion y preguntas de defensa:**
+[`presentacion/guion-defensa.md`](presentacion/guion-defensa.md) · **Registro de prompts:**
+[`prompts/registro-prompts.md`](prompts/registro-prompts.md)
+
 ---
 
 ## Dónde se cumple cada requisito
@@ -30,8 +37,8 @@ Cada requisito del enunciado (`enunciado/enunciado-trabajo-2.pdf`) y cada criter
 | | Conclusiones accionables | Sección 8 (E4 hoy, E6a cuando la demanda pase de ×1,1) |
 | 4. Entregables (10) | Repositorio limpio y 100 % reproducible | Secciones 2–3; `src/ejecutar_todo.py` (comando único, semillas fijas); `resultados/ejecucion.txt`; resultados idénticos en clones limpios |
 | | Registro detallado de prompts | `prompts/registro-prompts.md` (prompts #1–#8: prompt, qué hizo el agente, errores, decisiones, archivos) |
-| 5. Presentación (30) | Problema, decisiones de diseño, evidencia de cumplimiento, justificación de supuestos | `presentacion/Trabajo2_EFE_Alameda.pptx` (18 láminas: problema 2–5, parámetros y supuestos 6–9 y 16, evidencia 17) y `presentacion/guion-defensa.md` (29 preguntas con su respuesta y dato) |
-| | Exponen todos los integrantes, con identidad visual UTEM | 9 láminas cada uno, ambos con partes técnicas (quién expone está en cada lámina y en el guion); colores, tipografía Calibri y logo según el Manual de Identidad Visual UTEM 2026 |
+| 5. Presentación (30) | Problema, decisiones de diseño, evidencia de cumplimiento, justificación de supuestos | [`presentacion/Trabajo2_EFE_Alameda.pptx`](presentacion/Trabajo2_EFE_Alameda.pptx) (17 láminas: problema 2; diseño 3–5; parámetros, CIW y calibración 6–9; resultados 10–15; supuestos 16; conclusiones 17). La evidencia de cumplimiento es esta tabla, y en la presentación cada requisito tiene su lámina. [`presentacion/guion-defensa.md`](presentacion/guion-defensa.md): guion por lámina y 29 preguntas con su respuesta y dato |
+| | Exponen todos los integrantes, con identidad visual UTEM | Renato 8 láminas y Sebastián 9, ambos con partes técnicas (quién expone está en cada lámina y en el guion); colores, tipografía Calibri y logo según el Manual de Identidad Visual UTEM 2026 |
 
 ---
 
@@ -436,6 +443,11 @@ Con demanda ×1,2 (ingresos $79,38 M/día):
   | E6b | $11.900/tren-km |
 
   Con el supuesto de $9.000, la holgura es de ≈ 45 % en la base y de ≈ 33 % en E6b.
+- **Sensibilidad a la tarifa efectiva** (la mezcla de tramos y tipos de pasajero es un supuesto [S]): el margen se
+  anula con una tarifa de $1.501 hoy y de $1.551 con E4 (con ×1,0), o sea, la tarifa efectiva de $2.205 tendría que
+  bajar un 32 % y un 30 %. Visto por la demanda, con $2.205 el servicio cubre su operación desde ≈ 20.400 pasajeros
+  al día hoy y ≈ 21.100 con E4 (30 % menos que los 30.000 actuales). Es una cuenta directa con los costos de esta
+  sección (operación / pasajeros), sin volver a simular.
 
 ### 7.6 Sensibilidad a los supuestos [S]
 

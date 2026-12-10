@@ -12,7 +12,7 @@ aquí como hecho. Se pueden ajustar antes de usarlos.
 | 2. Parámetros y CIW | 20 | Origen de cada parámetro, validación M/M/3, calibración de *f*, W/L/Wq/Lq/ρ, pruebas de carga con límites, sensibilidad de los supuestos [S] (las conclusiones resisten; importan el perfil de demanda, *f* y el valor del tiempo) | Nada obligatorio (opcional: datos de terreno, prompt 9) | ✅ 6–7 |
 | 3. Mejoras y re-simulación | 20 | E1–E6 con ×1,0 y ×1,2, antes/después, nuevos cuellos de botella, recomendación con costos | Nada obligatorio | — |
 | 4. Repo y prompts | 10 | Comando único, semillas fijas, README con tabla de cumplimiento, registro #1–#8 completo, archivos históricos en `docs/historial/`. Reproducibilidad comprobada en clones limpios (Python 3.12 y 3.15, resultados idénticos) | Nada obligatorio. El enlace al repositorio va con la entrega (prompt 11) | ✅ 8 |
-| 5. Presentación y defensa | 30 | Presentación UTEM de 18 láminas (9 por integrante), notas del orador y guion de defensa (prompt #9 del registro) | Ensayar y ajustar al tiempo que indique el profesor | ✅ 10 |
+| 5. Presentación y defensa | 30 | Presentación UTEM de 17 láminas (Renato 8, Sebastián 9), notas del orador y guion por lámina con 29 preguntas (prompts #9 y #10 del registro) | Ensayar y ajustar al tiempo que indique el profesor | ✅ 10 |
 
 ## Lista
 
@@ -22,8 +22,8 @@ aquí como hecho. Se pueden ajustar antes de usarlos.
 | 7 | Ejecución de la sensibilidad | ✅ Hecho (registro #7): corrida completa, tornado y resultados en README 7.6 |
 | 8 | Repositorio limpio y trazabilidad | ✅ Hecho (registro #8): archivos históricos movidos, README contrastado con los CSV, tabla de cumplimiento, clon limpio idéntico |
 | 9 | Datos de terreno (opcional) | Pendiente, depende de que alguien vaya a la estación. Prioridad: conteo de pasajeros por media hora (el perfil de demanda es el supuesto que más importa) |
-| 10 | Presentación UTEM y guion de defensa | ✅ Hecho (registro #9): 18 láminas .pptx con notas del orador, guion de defensa con 29 preguntas |
-| 11 | Revisión final contra la rúbrica y entrega | Pendiente |
+| 10 | Presentación UTEM y guion de defensa | ✅ Hecho (registro #9): presentación .pptx con notas del orador y guion de defensa con 29 preguntas (17 láminas tras los ajustes del grupo) |
+| 11 | Revisión final contra la rúbrica y entrega | ✅ Hecho (registro #10). Falta hacer público el repositorio o invitar al profesor (hoy es privado) |
 
 ---
 
@@ -101,6 +101,6 @@ datos entre corchetes antes de usarlo.
 
 ---
 
-## Prompt 11 · Revisión final contra la rúbrica y entrega
+## Prompt 11 · Revisión final contra la rúbrica y entrega (✅ hecho, registro #10)
 
 > Revisión final antes de entregar. Revisa el repositorio y la presentación contra `enunciado/rubrica-trabajo-2.pdf`, criterio por criterio, y dime qué nivel alcanzaría cada uno (excelente, bueno, suficiente) y por qué. Corrige lo que se pueda arreglar sin rehacer la simulación. Confirma que el repositorio es accesible para el profesor y que el README tiene el enlace a la presentación. Registra este prompt, commitea y haz push.

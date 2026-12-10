@@ -591,5 +591,6 @@ salida de 19:20 se paga?, ¿qué pasa si el costo por tren-km es mayor?
 | 6b | ✅ Límite del tren en pax/min (×0,5–×0,8), escenario E6, revisión de idioma |
 | 6c | ✅ Sensibilidad de supuestos [S] ejecutada (README 7.6, sección 8.6): las conclusiones resisten; importan el perfil de demanda, *f* y el valor del tiempo |
 | 6d | ✅ Repositorio listo para entregar: archivos históricos en `docs/historial/`, README contrastado con los CSV y con tabla de cumplimiento, registro #1–#8, reproducibilidad en clon limpio |
-| 7 | ✅ Presentación UTEM (18 láminas, `presentacion/Trabajo2_EFE_Alameda.pptx`) y guion de defensa; ⏳ falta ensayar |
+| 7 | ✅ Presentación UTEM (17 láminas, `presentacion/Trabajo2_EFE_Alameda.pptx`) y guion por lámina; ⏳ falta ensayar |
 | 8 | Opcional: datos de terreno de la sección 9 para afinar supuestos |
+| 9 | ✅ Revisión final contra la rúbrica (prompt #10 del registro); ⏳ hacer el repositorio accesible para el profesor (hoy es privado) |
