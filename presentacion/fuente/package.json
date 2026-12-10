@@ -1,0 +1,9 @@
+{
+  "name": "presentacion-trabajo-2-efe",
+  "private": true,
+  "description": "Genera presentacion/Trabajo2_EFE_Alameda.pptx (node generar_presentacion.js)",
+  "dependencies": {
+    "pptxgenjs": "^4.0.1",
+    "sharp": "^0.35.6"
+  }
+}

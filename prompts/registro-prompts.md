@@ -15,7 +15,7 @@ corrigieron, las decisiones y los archivos que cambió.
   `docs/historial/`.
 
 **Criterio de registro:** solo se registran los prompts de trabajo que el grupo prepara y entrega completos al
-agente, como los #1–#8: una lista ordenada de instrucciones que hace avanzar una etapa del trabajo. La conversación
+agente, como los #1–#9: una lista ordenada de instrucciones que hace avanzar una etapa del trabajo. La conversación
 de coordinación con el agente (revisar el estado, correcciones menores, verificar, instalar herramientas, consultas
 cortas) no se registra. Los próximos prompts están planificados en `prompts/plan-prompts.md`.
 
@@ -29,6 +29,7 @@ cortas) no se registra. Los próximos prompts están planificados en `prompts/pl
 | 6 | 2026-12-09 | Sensibilidad de supuestos | `sensibilidad.py` (un supuesto [S] a la vez) y gráfico tornado programados; umbral del valor del tiempo (E4 conviene desde $2.170/h). La simulación completa no se pudo ejecutar: el equipo se apagó por exigencia de CPU |
 | 7 | 2026-12-09 | Ejecución de la sensibilidad | Corrida completa (25 min, con punto de control), tornado rehecho y resultados en README/PLAN/`parametros.py`: el cuello y E6a con ×1,2 no cambian; importan el perfil de demanda, *f* y el valor del tiempo |
 | 8 | 2026-12-09 | Repositorio limpio y trazabilidad | Archivos históricos a `docs/historial/`, README contrastado con los CSV (3 correcciones), tabla de cumplimiento, registro completo y clon limpio con 30 de 31 archivos idénticos |
+| 9 | 2026-12-10 | Presentación UTEM y guion de defensa | 18 láminas .pptx con identidad visual UTEM 2026 (colores, Calibri y logo extraídos del manual), 9 por integrante con notas del orador; guion de defensa con 29 preguntas |
 
 ---
 
@@ -663,3 +664,81 @@ prompt #3, donde la fracción inicial de 3 % para la boletería se recalibró a 
 **Archivos:** `docs/historial/README.md` (nuevo), `docs/historial/TRASPASO.md` y
 `docs/historial/prototipo_validacion.py` (movidos), `resultados/.gitkeep` (borrado), `CLAUDE.md`, `README.md`,
 `PLAN.md`, `prompts/registro-prompts.md`, `prompts/plan-prompts.md`.
+
+---
+
+## 9 · 2026-12-10 · Presentación UTEM y guion de defensa
+
+**Prompt:**
+> Ahora la presentación. El código y los resultados ya están cerrados.
+>
+> 1. Arma la presentación siguiendo la sección 11 de PLAN.md (~15 láminas), con el Manual de Identidad Visual de UTEM (https://www.utem.cl/universidad/presentacion/identidad/, es el enlace del enunciado): colores, tipografía y uso del logo. Debe cubrir los 4 puntos que exige el enunciado: el problema, las decisiones de diseño, la evidencia de cumplimiento de cada requisito (y de los objetivos de aprendizaje: parámetros λ, μ, T, s, uso de CIW, indicadores W, L, Wq, Lq, ρ, mejoras) y la justificación de supuestos y cálculos, incluida la sensibilidad (README 7.6).
+> 2. Usa los gráficos de `resultados/` y los números del README. Ninguna cifra puede salir de otro lado.
+> 3. Somos 2 integrantes: Renato Moyano y Sebastián Ramírez. Reparte las láminas en forma equilibrada (los dos tienen que exponer partes técnicas, no solo uno la introducción) e indica quién presenta cada una.
+> 4. Escribe un guion de defensa en `presentacion/`: las preguntas probables (las de PLAN.md sección 11, las de la sensibilidad y otras que se te ocurran) con una respuesta corta y el dato que la respalda, repartidas entre los dos.
+> 5. Guarda la presentación en `presentacion/` como PowerPoint (.pptx), con notas del orador en cada lámina.
+>
+> Registra este prompt y commitea sin hacer push.
+
+**Qué hizo el agente:**
+- **Manual UTEM.** Descargó el Manual de Identidad Visual 2026 desde el enlace del enunciado
+  (`MANUAL_UTEM_2026.pdf`, 44 páginas). Como el texto del PDF no se puede extraer (fuentes convertidas en curvas),
+  renderizó las páginas y las leyó como imagen. De ahí salen:
+  - los colores institucionales: azul #004EAA (Pantone 2145) y verde #78BF26 (Pantone 368), más el blanco
+    (cap. 4.1), y el complementario azul oscuro #0B2341 (Pantone 289, cap. 4.4);
+  - la tipografía: Calibri, una de las dos fuentes que el manual indica para uso ofimático (cap. 5.3 y cuadro 5.5);
+  - el uso del logo: en colores institucionales sobre fondo blanco y, sobre fondo saturado, con la heráldica en
+    blanco (cap. 4.6, fig. 6).
+- **Logo.** Extrajo los dos logos como vectores de las páginas 11 y 29 del manual (sin redibujarlos ni
+  deformarlos). Cambió los colores CMYK convertidos (#004C9C, #7AB82E) por los HEX oficiales, quitó el fondo azul
+  oscuro de la versión para fondos saturados y los rasterizó a PNG con transparencia
+  (`presentacion/fuente/logos/`).
+- **Generador.** `presentacion/fuente/generar_presentacion.js` (pptxgenjs) arma el archivo con:
+  - dos diseños: contenido sobre fondo blanco, y portada y cierre sobre el azul oscuro complementario;
+  - secciones, el tema UTEM y notas del orador en cada lámina.
+  Las cifras salen del README y de los CSV de `resultados/`, y los gráficos son los PNG de `src/graficos.py`. Hay
+  dos gráficos nativos de PowerPoint con datos del repositorio: λ por bloque (`parametros.py`) y la calibración de
+  *f* (`calibracion_fraccion_boleteria.csv`).
+- **Presentación.** `presentacion/Trabajo2_EFE_Alameda.pptx`, 18 láminas:
+  - **Renato (9):** portada, problema, red de colas, decisiones de diseño, por qué no es M/M/s, caso base (W, L,
+    Wq, Lq, ρ), tren de 19:40, economía y evidencia de cumplimiento.
+  - **Sebastián (9):** origen de los datos, λ, μ, T y s, CIW y validación M/M/3, calibración de *f*, pruebas de
+    carga, mejoras, antes/después, sensibilidad y conclusiones.
+  - Cada lámina indica quién expone. Las notas suman ≈ 26 min (12,5 y 13,5).
+- **Guion.** `presentacion/guion-defensa.md`: el reparto de láminas, qué láminas saltar si el tiempo es menor y
+  29 preguntas probables. Cada una tiene responsable, una respuesta corta y el dato con su lámina.
+- **Revisión.**
+  - `validate.py` del archivo: aprobado.
+  - Se exportó cada lámina a imagen con PowerPoint y se revisaron todas, dos veces.
+  - Se comprobó que las 18 láminas tienen notas y que no queda texto de relleno.
+- README (tabla de cumplimiento y estructura), PLAN.md (paso 7), `prompts/plan-prompts.md` (prompt 10) y `.gitignore`
+  (`node_modules/`).
+
+**Errores encontrados y corregidos:**
+- Primera revisión visual:
+  - los títulos quedaban centrados (los placeholders de título centran por defecto);
+  - varias cifras se separaban de su unidad al cortar la línea ("IC 95 / %", "(g / = 10 %)", "15,5 / pax/min").
+    Se agregó un paso que pone espacios no separables entre cada cifra y su unidad;
+  - el eje del gráfico de λ partía en −5 con pasos irregulares;
+  - las líneas de código de la lámina 8 se cortaban;
+  - en la lámina 16 las tarjetas tapaban el logo, y en la 18 el número de lámina quedaba sobre el logo.
+- En la tabla antes/después se mezclaban límites interpolados (1,09; 1,39) con límites de la grilla (0,6). Se dejó
+  la fila del README, toda en la grilla de 0,1. Los interpolados se usan solo en las láminas 12 y 18, donde se
+  presentan como tales.
+- La lectura automática del manual (por web) no pudo leer el PDF. Por eso se leyó localmente como imagen, como se
+  describe arriba.
+
+**Decisiones:**
+- **18 láminas en vez de ~15.** Así cada uno expone 9 y la evidencia de cumplimiento tiene su propia lámina. El
+  guion indica qué láminas saltar si el tiempo es menor.
+- **Calibri y no Aptos.** El manual permite las dos para uso ofimático. Calibri se ve igual en cualquier versión de
+  Office.
+- **Colores HEX exactos en cada forma.** Además se escribe el tema UTEM en el archivo, así el archivo se ve bien
+  aunque se regenere sin el paso que aplica el tema.
+- **Validación con W, L y Lq.** El README solo trae Wq y Lq por estación, pero el enunciado pide W y L. Se tomaron
+  de `base_estaciones.csv` y se agregó el control con la ley de Little (L = λ·W ≈ 9,0 en la boletería).
+
+**Archivos:** `presentacion/Trabajo2_EFE_Alameda.pptx`, `presentacion/guion-defensa.md`,
+`presentacion/fuente/generar_presentacion.js`, `presentacion/fuente/package.json`,
+`presentacion/fuente/package-lock.json`, `presentacion/fuente/logos/*`, `README.md`, `PLAN.md`,
+`prompts/registro-prompts.md`, `prompts/plan-prompts.md`, `.gitignore`.

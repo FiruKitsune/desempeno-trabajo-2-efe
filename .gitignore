@@ -181,3 +181,6 @@ cython_debug/
 .cursorindexingignore
 # Punto de control de src/sensibilidad.py (se borra al terminar)
 .control_sensibilidad/
+
+# Presentación: dependencias de Node (se instalan con npm install en presentacion/fuente)
+node_modules/

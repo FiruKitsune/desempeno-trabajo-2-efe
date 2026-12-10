@@ -30,8 +30,8 @@ Cada requisito del enunciado (`enunciado/enunciado-trabajo-2.pdf`) y cada criter
 | | Conclusiones accionables | Sección 8 (E4 hoy, E6a cuando la demanda pase de ×1,1) |
 | 4. Entregables (10) | Repositorio limpio y 100 % reproducible | Secciones 2–3; `src/ejecutar_todo.py` (comando único, semillas fijas); `resultados/ejecucion.txt`; resultados idénticos en clones limpios |
 | | Registro detallado de prompts | `prompts/registro-prompts.md` (prompts #1–#8: prompt, qué hizo el agente, errores, decisiones, archivos) |
-| 5. Presentación (30) | Problema, decisiones de diseño, evidencia de cumplimiento, justificación de supuestos | `presentacion/` (pendiente). Esquema de láminas y preguntas de defensa en `PLAN.md` §11; los gráficos ya usan los colores UTEM |
-| | Exponen todos los integrantes, con identidad visual UTEM | `presentacion/` (pendiente) |
+| 5. Presentación (30) | Problema, decisiones de diseño, evidencia de cumplimiento, justificación de supuestos | `presentacion/Trabajo2_EFE_Alameda.pptx` (18 láminas: problema 2–5, parámetros y supuestos 6–9 y 16, evidencia 17) y `presentacion/guion-defensa.md` (29 preguntas con su respuesta y dato) |
+| | Exponen todos los integrantes, con identidad visual UTEM | 9 láminas cada uno, ambos con partes técnicas (quién expone está en cada lámina y en el guion); colores, tipografía Calibri y logo según el Manual de Identidad Visual UTEM 2026 |
 
 ---
 
@@ -113,7 +113,7 @@ trabajo-2-efe/
 │   ├── registro-prompts.md        registro del trabajo con el agente (prompt, qué hizo, errores, decisiones)
 │   └── plan-prompts.md            prompts pendientes y estado según la rúbrica
 ├── docs/historial/                traspaso y prototipo de la v1 (ya no se usan; los cita el registro)
-├── presentacion/                  presentación UTEM (pendiente)
+├── presentacion/                  Trabajo2_EFE_Alameda.pptx, guion-defensa.md y fuente/ (generador y logos)
 └── enunciado/                     enunciado y rúbrica
 ```
 
